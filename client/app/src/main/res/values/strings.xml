@@ -3,6 +3,17 @@
     <string name="app_name">会议纪要</string>
     <string name="common_cancel">取消</string>
 
+    <string name="onboarding_tagline">把面对面的会议，从声音收束成定论</string>
+    <string name="onboarding_intro">一部手机放在会议室，自动完成录音、转写与结构化纪要。</string>
+    <string name="onboarding_capability_transcribe">端侧转写：音频与转写不出手机</string>
+    <string name="onboarding_capability_voiceprint">声纹记忆：跨会议认出每位发言人</string>
+    <string name="onboarding_capability_summary">结构化纪要：议题、决议、待办均带原文引用</string>
+    <string name="onboarding_voiceprint_title">开启声纹记忆</string>
+    <string name="onboarding_voiceprint_desc">开启后，下次会议可自动认出历史说话人，省去重复点名。声纹数据仅存本机并加密，可随时关闭与彻底删除。</string>
+    <string name="onboarding_voiceprint_enable">开启声纹记忆</string>
+    <string name="onboarding_voiceprint_skip">暂不开启，直接开始</string>
+    <string name="onboarding_compliance">录制开始时播放提示音，录音期间界面常驻录制状态指示。</string>
+
     <string name="home_title">会议</string>
     <string name="home_start_recording">开始录音</string>
     <string name="home_settings">设置</string>

@@ -25,6 +25,7 @@ import androidx.navigation.compose.rememberNavController
 import com.gbin.meeting.R
 import com.gbin.meeting.ui.AppViewModel
 import com.gbin.meeting.ui.screens.HomeScreen
+import com.gbin.meeting.ui.screens.OnboardingScreen
 import com.gbin.meeting.ui.screens.ProcessingScreen
 import com.gbin.meeting.ui.screens.RecordingScreen
 import com.gbin.meeting.ui.screens.SettingsScreen
@@ -38,6 +39,11 @@ fun AppNavHost(viewModel: AppViewModel) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    // 首次启动进入引导页；完成状态只在启动时读取一次，避免运行中导航图重建
+    val startDestination = remember {
+        if (viewModel.onboardingCompleted.value) "home" else "welcome"
+    }
 
     val listenMessage = stringResource(R.string.speakers_listen_toast)
     val mergeMessage = stringResource(R.string.speakers_merge_toast)
@@ -59,9 +65,28 @@ fun AppNavHost(viewModel: AppViewModel) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "home",
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
         ) {
+            composable("welcome") {
+                OnboardingScreen(
+                    onEnableVoiceprint = {
+                        viewModel.setVoiceprintEnabled(true)
+                        viewModel.completeOnboarding()
+                        showMessage(voiceprintOnMessage)
+                        navController.navigate("home") {
+                            popUpTo("welcome") { inclusive = true }
+                        }
+                    },
+                    onSkip = {
+                        viewModel.completeOnboarding()
+                        navController.navigate("home") {
+                            popUpTo("welcome") { inclusive = true }
+                        }
+                    },
+                )
+            }
+
             composable("home") {
                 HomeScreen(
                     meetings = viewModel.meetings,
@@ -140,9 +165,12 @@ fun AppNavHost(viewModel: AppViewModel) {
             }
 
             composable("settings") {
+                val voiceprintEnabled by viewModel.voiceprintEnabled.collectAsStateWithLifecycle()
                 SettingsScreen(
+                    voiceprintEnabled = voiceprintEnabled,
                     onBack = { navController.popBackStack() },
                     onVoiceprintToggled = { enabled ->
+                        viewModel.setVoiceprintEnabled(enabled)
                         showMessage(if (enabled) voiceprintOnMessage else voiceprintOffMessage)
                     },
                     onExportVoiceprints = { showMessage(voiceprintExportMessage) },
