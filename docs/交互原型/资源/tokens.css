@@ -41,7 +41,12 @@
 
   /* ---- type ---- */
   --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
   --font-num: "Roboto Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* ---- derived ---- */
+  --brand-soft: #DFEEE9;
+  --brand-pressed: #255749;
 
   /* ---- shape ---- */
   --radius-xs: 8px;
