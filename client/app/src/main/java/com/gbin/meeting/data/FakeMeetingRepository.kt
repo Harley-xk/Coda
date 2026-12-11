@@ -46,18 +46,23 @@ object FakeMeetingRepository {
             label = "A",
             durationLabel = "18:42",
             sampleQuote = "今天主要过一下移动端方案的三个问题。",
+            matchedName = "张三",
+            matchConfidence = 0.92f,
         ),
         SpeakerCluster(
             id = "c-2",
             label = "B",
             durationLabel = "12:05",
             sampleQuote = "我建议 M0 先跑两小时连续录音，看看功耗发热。",
+            matchedName = "李四",
+            matchConfidence = 0.86f,
         ),
         SpeakerCluster(
             id = "c-3",
             label = "C",
             durationLabel = "09:30",
             sampleQuote = "导出先做 Word，飞书集成放到 V1。",
+            // 相似度低于阈值：不预填，标「待确认」
         ),
     )
 

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -111,6 +112,16 @@ fun SpeakerConfirmScreen(
                 }
             }
 
+            val pendingCount = clusters.count { it.displayName == null }
+            if (pendingCount > 0) {
+                Text(
+                    text = stringResource(R.string.speakers_pending_notice, pendingCount),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+
             Button(
                 onClick = onConfirm,
                 modifier = Modifier
@@ -151,10 +162,26 @@ private fun SpeakerCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = cluster.boundName ?: stringResource(R.string.speakers_unbound),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                    val displayName = cluster.displayName
+                    if (displayName != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = displayName,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            // 声纹库预填且用户尚未修改：标注来源，明确其为草稿
+                            if (cluster.boundName == null && cluster.matchedName != null) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                VoiceprintBadge()
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.speakers_pending),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
                     Text(
                         text = "说话人 ${cluster.label} · ${cluster.durationLabel}",
                         style = MaterialTheme.typography.bodySmall,
@@ -164,6 +191,15 @@ private fun SpeakerCard(
                 TextButton(onClick = onListen) {
                     Text(stringResource(R.string.speakers_listen))
                 }
+            }
+
+            if (cluster.hasConflict) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.speakers_conflict),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -212,6 +248,22 @@ private fun SpeakerCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun VoiceprintBadge() {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.speakers_from_voiceprint),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
     }
 }
 

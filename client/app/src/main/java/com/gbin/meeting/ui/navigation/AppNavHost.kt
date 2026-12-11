@@ -44,6 +44,8 @@ fun AppNavHost(viewModel: AppViewModel) {
     val splitMessage = stringResource(R.string.speakers_split_toast)
     val voiceprintOnMessage = stringResource(R.string.settings_voiceprint_enabled)
     val voiceprintOffMessage = stringResource(R.string.settings_voiceprint_disabled)
+    val voiceprintExportMessage = stringResource(R.string.settings_voiceprint_export_toast)
+    val voiceprintClearedMessage = stringResource(R.string.settings_voiceprint_cleared_toast)
     val clearMessage = stringResource(R.string.settings_clear_toast)
     val exportMessage = stringResource(R.string.summary_export_toast)
 
@@ -143,6 +145,8 @@ fun AppNavHost(viewModel: AppViewModel) {
                     onVoiceprintToggled = { enabled ->
                         showMessage(if (enabled) voiceprintOnMessage else voiceprintOffMessage)
                     },
+                    onExportVoiceprints = { showMessage(voiceprintExportMessage) },
+                    onVoiceprintDataCleared = { showMessage(voiceprintClearedMessage) },
                     onClearData = { showMessage(clearMessage) },
                 )
             }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -53,9 +54,14 @@ private val LLM_MODELS = listOf("DeepSeek", "豆包", "通义")
 fun SettingsScreen(
     onBack: () -> Unit,
     onVoiceprintToggled: (Boolean) -> Unit,
+    onExportVoiceprints: () -> Unit,
+    onVoiceprintDataCleared: () -> Unit,
     onClearData: () -> Unit,
 ) {
     var voiceprintEnabled by rememberSaveable { mutableStateOf(false) }
+    var showConsentDialog by rememberSaveable { mutableStateOf(false) }
+    var showDisableDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteVoiceprintDialog by rememberSaveable { mutableStateOf(false) }
     var selectedModel by rememberSaveable { mutableStateOf(LLM_MODELS.first()) }
     var modelMenuExpanded by remember { mutableStateOf(false) }
 
@@ -92,9 +98,9 @@ fun SettingsScreen(
                         )
                         Switch(
                             checked = voiceprintEnabled,
-                            onCheckedChange = { checked ->
-                                voiceprintEnabled = checked
-                                onVoiceprintToggled(checked)
+                            // 开启前必须先走独立同意流程，不能由开关直接生效
+                            onCheckedChange = { desired ->
+                                if (desired) showConsentDialog = true else showDisableDialog = true
                             },
                         )
                     }
@@ -107,10 +113,27 @@ fun SettingsScreen(
                     if (voiceprintEnabled) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = stringResource(R.string.settings_voiceprint_confirm),
+                            text = stringResource(R.string.settings_voiceprint_status),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.settings_voiceprint_count),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row {
+                            TextButton(onClick = onExportVoiceprints) {
+                                Text(stringResource(R.string.settings_voiceprint_export))
+                            }
+                            TextButton(onClick = { showDeleteVoiceprintDialog = true }) {
+                                Text(
+                                    text = stringResource(R.string.settings_voiceprint_delete),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -193,6 +216,95 @@ fun SettingsScreen(
             )
         }
     }
+
+    if (showConsentDialog) {
+        AlertDialog(
+            onDismissRequest = { showConsentDialog = false },
+            title = { Text(stringResource(R.string.settings_voiceprint_consent_title)) },
+            text = { Text(stringResource(R.string.settings_voiceprint_consent_desc)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showConsentDialog = false
+                        voiceprintEnabled = true
+                        onVoiceprintToggled(true)
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_voiceprint_consent_agree))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConsentDialog = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
+
+    if (showDisableDialog) {
+        AlertDialog(
+            onDismissRequest = { showDisableDialog = false },
+            title = { Text(stringResource(R.string.settings_voiceprint_disable_title)) },
+            text = { Text(stringResource(R.string.settings_voiceprint_disable_desc)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDisableDialog = false
+                        voiceprintEnabled = false
+                        onVoiceprintToggled(false)
+                        onVoiceprintDataCleared()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_voiceprint_disable_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { showDisableDialog = false }) {
+                        Text(stringResource(R.string.common_cancel))
+                    }
+                    TextButton(
+                        onClick = {
+                            showDisableDialog = false
+                            voiceprintEnabled = false
+                            onVoiceprintToggled(false)
+                        },
+                    ) {
+                        Text(stringResource(R.string.settings_voiceprint_disable_only))
+                    }
+                }
+            },
+        )
+    }
+
+    if (showDeleteVoiceprintDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteVoiceprintDialog = false },
+            title = { Text(stringResource(R.string.settings_voiceprint_delete_title)) },
+            text = { Text(stringResource(R.string.settings_voiceprint_delete_desc)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteVoiceprintDialog = false
+                        onVoiceprintDataCleared()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_voiceprint_delete_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteVoiceprintDialog = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -202,6 +314,8 @@ private fun SettingsScreenPreview() {
         SettingsScreen(
             onBack = {},
             onVoiceprintToggled = {},
+            onExportVoiceprints = {},
+            onVoiceprintDataCleared = {},
             onClearData = {},
         )
     }
