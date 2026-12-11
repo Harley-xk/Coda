@@ -83,6 +83,23 @@ class AppViewModel : ViewModel() {
         }
     }
 
+    // ---- 声纹与首次引导 ----
+
+    // 原型阶段保存在内存中，重启后重置；后续由 DataStore 持久化
+    private val _voiceprintEnabled = MutableStateFlow(false)
+    val voiceprintEnabled: StateFlow<Boolean> = _voiceprintEnabled.asStateFlow()
+
+    private val _onboardingCompleted = MutableStateFlow(false)
+    val onboardingCompleted: StateFlow<Boolean> = _onboardingCompleted.asStateFlow()
+
+    fun setVoiceprintEnabled(enabled: Boolean) {
+        _voiceprintEnabled.value = enabled
+    }
+
+    fun completeOnboarding() {
+        _onboardingCompleted.value = true
+    }
+
     // ---- 说话人 ----
 
     private val _clusters = MutableStateFlow(repository.clusters())

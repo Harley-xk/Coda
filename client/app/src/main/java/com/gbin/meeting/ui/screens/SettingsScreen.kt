@@ -52,13 +52,13 @@ private val LLM_MODELS = listOf("DeepSeek", "豆包", "通义")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    voiceprintEnabled: Boolean,
     onBack: () -> Unit,
     onVoiceprintToggled: (Boolean) -> Unit,
     onExportVoiceprints: () -> Unit,
     onVoiceprintDataCleared: () -> Unit,
     onClearData: () -> Unit,
 ) {
-    var voiceprintEnabled by rememberSaveable { mutableStateOf(false) }
     var showConsentDialog by rememberSaveable { mutableStateOf(false) }
     var showDisableDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteVoiceprintDialog by rememberSaveable { mutableStateOf(false) }
@@ -226,7 +226,6 @@ fun SettingsScreen(
                 TextButton(
                     onClick = {
                         showConsentDialog = false
-                        voiceprintEnabled = true
                         onVoiceprintToggled(true)
                     },
                 ) {
@@ -250,7 +249,6 @@ fun SettingsScreen(
                 TextButton(
                     onClick = {
                         showDisableDialog = false
-                        voiceprintEnabled = false
                         onVoiceprintToggled(false)
                         onVoiceprintDataCleared()
                     },
@@ -269,7 +267,6 @@ fun SettingsScreen(
                     TextButton(
                         onClick = {
                             showDisableDialog = false
-                            voiceprintEnabled = false
                             onVoiceprintToggled(false)
                         },
                     ) {
@@ -312,6 +309,7 @@ fun SettingsScreen(
 private fun SettingsScreenPreview() {
     MeetingTheme {
         SettingsScreen(
+            voiceprintEnabled = false,
             onBack = {},
             onVoiceprintToggled = {},
             onExportVoiceprints = {},
