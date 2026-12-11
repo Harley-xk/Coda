@@ -16,6 +16,36 @@ const ICONS = {
   dot: '<circle cx="12" cy="12" r="4"/>',
 };
 
+/* 各簇的语句样本：拆分时按句勾选 */
+const CLUSTER_SENTENCES = {
+  'card-a': [
+    { t: '00:03', text: '今天主要过一下移动端方案的三个问题。' },
+    { t: '00:07', text: '先看端侧模型能不能在真机上跑起来。' },
+    { t: '00:14', text: '功耗和发热要一起看，不能只看实时率。' },
+    { t: '00:24', text: '我建议 M0 先跑两小时连续录音。' },
+    { t: '00:31', text: '纪要的引用校验必须放在客户端。' },
+  ],
+  'card-b': [
+    { t: '00:11', text: '端侧模型能不能跑，得先做真机验证。' },
+    { t: '00:18', text: '中低端机可以走云端兜底。' },
+    { t: '00:26', text: '机型分级阈值等 M0 压测后再定。' },
+    { t: '00:34', text: '导出先做 Word，飞书放到 V1。' },
+  ],
+  'card-c': [
+    { t: '00:45', text: '导出先做 Word，飞书集成放到 V1。' },
+    { t: '00:48', text: '复制功能也一起做。' },
+    { t: '00:52', text: '那就把决策记下来，下周出结论。' },
+    { t: '00:57', text: '我来整理 M0 结论。' },
+  ],
+};
+
+const FALLBACK_SENTENCES = [
+  { t: '00:06', text: '这是一段拆出后的语句样本。' },
+  { t: '00:15', text: '用于演示再次拆分时选择语句。' },
+  { t: '00:28', text: '真实实现按 segment 拆分。' },
+  { t: '00:41', text: '拆出后生成新的待确认说话人。' },
+];
+
 document.addEventListener('DOMContentLoaded', () => {
   injectIcons();
   markActiveNav();
@@ -175,24 +205,25 @@ let nameTarget = null;
 let nameMode = 'modify';
 let mergeBase = null;
 let mergePick = null;
+let splitSource = null;
 
 function initSpeakers() {
-  document.querySelectorAll('[data-edit]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      nameTarget = document.getElementById(btn.dataset.edit);
-      nameMode = btn.dataset.mode === 'bind' ? 'bind' : 'modify';
-      const titleEl = document.getElementById('name-dialog-title');
-      const hintEl = document.getElementById('name-dialog-hint');
-      const input = document.getElementById('name-input');
-      titleEl.textContent = nameMode === 'bind' ? '绑定声纹' : '修改姓名';
-      hintEl.textContent = nameMode === 'bind'
-        ? '输入姓名后，本场纪要使用该名字。声纹库已开启，确认后会为该说话人创建声纹库记录。'
-        : '输入或选择姓名。声纹库已开启，确认后会把该说话人的声纹样本更新到本机加密声纹库。';
-      const current = nameTarget.querySelector('.speaker-name h2');
-      input.value = current.textContent.trim() === '待确认' ? '' : current.textContent.trim();
-      openDialog('name-dialog');
-      setTimeout(() => input.focus(), 60);
-    });
+  document.addEventListener('click', (event) => {
+    const editBtn = event.target.closest('[data-edit]');
+    if (editBtn) {
+      openNameDialog(editBtn);
+      return;
+    }
+    const mergeBtn = event.target.closest('[data-merge]');
+    if (mergeBtn) {
+      mergeBase = document.getElementById(mergeBtn.dataset.merge);
+      mergePick = null;
+      renderMerge();
+      openDialog('merge-dialog');
+      return;
+    }
+    const splitBtn = event.target.closest('[data-split]');
+    if (splitBtn) openSplit(splitBtn.dataset.split);
   });
 
   document.querySelectorAll('[data-fill]').forEach((chip) => {
@@ -201,48 +232,63 @@ function initSpeakers() {
     });
   });
 
-  document.getElementById('name-confirm')?.addEventListener('click', () => {
-    if (!nameTarget) return;
-    const value = document.getElementById('name-input').value.trim();
-    if (!value) {
-      toast('请输入姓名');
-      return;
-    }
-    const nameEl = nameTarget.querySelector('.speaker-name h2');
-    nameEl.textContent = value;
-    nameEl.classList.remove('pending');
-    const nameRow = nameTarget.querySelector('.speaker-name');
-    let badge = nameRow.querySelector('.badge');
-    if (!badge) {
-      badge = document.createElement('span');
-      badge.className = 'badge';
-      nameRow.appendChild(badge);
-    }
-    badge.textContent = nameMode === 'bind' ? '已绑定声纹' : '已更新声纹';
-    closeDialog('name-dialog');
-    toast(nameMode === 'bind' ? '已绑定并创建声纹记录（原型演示）' : '姓名与声纹库已更新（原型演示）');
-  });
+  document.getElementById('name-confirm')?.addEventListener('click', confirmName);
+  document.getElementById('merge-confirm')?.addEventListener('click', confirmMerge);
+  document.getElementById('split-confirm')?.addEventListener('click', confirmSplit);
+  document.getElementById('split-list')?.addEventListener('change', updateSplitCount);
+  updatePendingNotice();
+}
 
-  document.querySelectorAll('[data-merge]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      mergeBase = document.getElementById(btn.dataset.merge);
-      mergePick = null;
-      renderMerge();
-      openDialog('merge-dialog');
-    });
-  });
+function openNameDialog(btn) {
+  nameTarget = document.getElementById(btn.dataset.edit);
+  nameMode = btn.dataset.mode === 'bind' ? 'bind' : 'modify';
+  const titleEl = document.getElementById('name-dialog-title');
+  const hintEl = document.getElementById('name-dialog-hint');
+  const input = document.getElementById('name-input');
+  titleEl.textContent = nameMode === 'bind' ? '绑定声纹' : '修改姓名';
+  hintEl.textContent = nameMode === 'bind'
+    ? '输入姓名后，本场纪要使用该名字。声纹库已开启，确认后会为该说话人创建声纹库记录。'
+    : '输入或选择姓名。声纹库已开启，确认后会把该说话人的声纹样本更新到本机加密声纹库。';
+  const current = nameTarget.querySelector('.speaker-name h2');
+  input.value = current.textContent.trim() === '待确认' ? '' : current.textContent.trim();
+  openDialog('name-dialog');
+  setTimeout(() => input.focus(), 60);
+}
 
-  document.getElementById('merge-confirm')?.addEventListener('click', () => {
-    if (!mergeBase || !mergePick) {
-      toast('请选择要合并的说话人');
-      return;
-    }
-    const baseName = mergeBase.querySelector('.speaker-name h2').textContent.trim();
-    const pickName = mergePick.querySelector('.speaker-name h2').textContent.trim();
-    mergePick.remove();
-    closeDialog('merge-dialog');
-    toast(`已将「${pickName}」并入「${baseName}」（原型演示）`);
-  });
+function confirmName() {
+  if (!nameTarget) return;
+  const value = document.getElementById('name-input').value.trim();
+  if (!value) {
+    toast('请输入姓名');
+    return;
+  }
+  const nameEl = nameTarget.querySelector('.speaker-name h2');
+  nameEl.textContent = value;
+  nameEl.classList.remove('pending');
+  const nameRow = nameTarget.querySelector('.speaker-name');
+  let badge = nameRow.querySelector('.badge');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'badge';
+    nameRow.appendChild(badge);
+  }
+  badge.textContent = nameMode === 'bind' ? '已绑定声纹' : '已更新声纹';
+  closeDialog('name-dialog');
+  updatePendingNotice();
+  toast(nameMode === 'bind' ? '已绑定并创建声纹记录（原型演示）' : '姓名与声纹库已更新（原型演示）');
+}
+
+function confirmMerge() {
+  if (!mergeBase || !mergePick) {
+    toast('请选择要合并的说话人');
+    return;
+  }
+  const baseName = mergeBase.querySelector('.speaker-name h2').textContent.trim();
+  const pickName = mergePick.querySelector('.speaker-name h2').textContent.trim();
+  mergePick.remove();
+  closeDialog('merge-dialog');
+  updatePendingNotice();
+  toast(`已将「${pickName}」并入「${baseName}」（原型演示）`);
 }
 
 function cardInfo(card) {
@@ -298,6 +344,111 @@ function renderMerge() {
     first.click();
   } else {
     targetBox.innerHTML = '<p class="body-small muted" style="margin:8px 0 0">没有其他可合并的说话人</p>';
+  }
+}
+
+/* 拆分：勾选簇内语句 → 生成新的待确认簇 */
+function openSplit(cardId) {
+  splitSource = document.getElementById(cardId);
+  if (!splitSource) return;
+  const sentences = CLUSTER_SENTENCES[cardId] || FALLBACK_SENTENCES;
+  const list = document.getElementById('split-list');
+  list.innerHTML = sentences.map((sentence, index) => `
+    <div class="split-item">
+      <input type="checkbox" value="${index}" aria-label="选择 ${sentence.t} 的语句">
+      <div class="si-body">
+        <span class="ts-chip">${sentence.t}</span>
+        <span class="si-text">${sentence.text}</span>
+      </div>
+      <button class="btn btn--text listen-btn" data-listen>试听</button>
+    </div>`).join('');
+  document.getElementById('split-count').textContent = '已选 0 句';
+  openDialog('split-dialog');
+}
+
+function updateSplitCount() {
+  const boxes = [...document.querySelectorAll('#split-list input[type="checkbox"]')];
+  const checked = boxes.filter((box) => box.checked).length;
+  const label = document.getElementById('split-count');
+  if (label) label.textContent = `已选 ${checked} / ${boxes.length} 句`;
+}
+
+function confirmSplit() {
+  if (!splitSource) return;
+  const boxes = [...document.querySelectorAll('#split-list input[type="checkbox"]')];
+  const checked = boxes.filter((box) => box.checked).length;
+  if (checked === 0) {
+    toast('请勾选要拆出的语句');
+    return;
+  }
+  if (checked === boxes.length) {
+    toast('至少要保留 1 句在原说话人');
+    return;
+  }
+
+  const label = nextLabel();
+  const id = `card-split-${Date.now()}`;
+  splitSource.insertAdjacentHTML('afterend', newClusterCard(id, label, checked));
+
+  const subEl = splitSource.querySelector('.speaker-sub');
+  const parts = subEl.textContent.split(' · ');
+  const total = parseInt(parts[2], 10);
+  if (!Number.isNaN(total)) {
+    parts[2] = `${Math.max(1, total - checked)} 句`;
+    subEl.textContent = parts.join(' · ');
+  }
+
+  closeDialog('split-dialog');
+  updatePendingNotice();
+  toast(`已拆出 ${checked} 句，生成新的待确认说话人 ${label}（原型演示）`);
+}
+
+function nextLabel() {
+  return String.fromCharCode(65 + document.querySelectorAll('.speaker-card').length);
+}
+
+function randomWave() {
+  let html = '';
+  for (let i = 0; i < 13; i += 1) {
+    html += `<i style="height:${4 + Math.round(Math.random() * 12)}px"></i>`;
+  }
+  return html;
+}
+
+function newClusterCard(id, label, sentenceCount) {
+  return `
+  <div class="card speaker-card" id="${id}">
+    <div class="speaker-head">
+      <div class="voice-avatar">
+        <span class="vr vr1"></span><span class="vr vr2"></span><span class="vr vr3"></span>
+        <b>${label}</b>
+      </div>
+      <div class="speaker-body">
+        <div class="speaker-name"><h2 class="pending">待确认</h2></div>
+        <div class="speaker-sub">说话人 ${label} · 03:10 · ${sentenceCount} 句</div>
+        <div class="speaker-wave"><div class="wave-mini">${randomWave()}</div></div>
+      </div>
+    </div>
+    <p class="speaker-quote">“从原说话人拆出的语音片段（原型演示）。”</p>
+    <div class="speaker-actions">
+      <button class="btn btn--text listen-btn" data-listen>试听 5 秒</button>
+      <button class="btn btn--text" data-edit="${id}" data-mode="bind">绑定声纹</button>
+      <button class="btn btn--text" data-merge="${id}">合并</button>
+      <button class="btn btn--text" data-split="${id}">拆分</button>
+    </div>
+  </div>`;
+}
+
+function updatePendingNotice() {
+  const pending = [...document.querySelectorAll('.speaker-card')]
+    .filter((card) => card.querySelector('.speaker-name h2').classList.contains('pending')).length;
+  const notice = document.querySelector('.pending-notice');
+  if (!notice) return;
+  if (pending > 0) {
+    notice.textContent = `还有 ${pending} 位发言人待确认，将使用默认标签`;
+    notice.style.display = 'block';
+  } else {
+    notice.style.display = 'none';
   }
 }
 
