@@ -67,7 +67,7 @@
               <button class="btn btn--text listen-btn" data-listen>试听 5 秒</button>
               <button class="btn btn--text" data-edit="card-a">修改姓名</button>
               <button class="btn btn--text" data-merge="card-a">合并</button>
-              <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
+              <button class="btn btn--text" data-split="card-a">拆分</button>
             </div>
           </div>
 
@@ -96,7 +96,7 @@
               <button class="btn btn--text listen-btn" data-listen>试听 5 秒</button>
               <button class="btn btn--text" data-edit="card-b">修改姓名</button>
               <button class="btn btn--text" data-merge="card-b">合并</button>
-              <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
+              <button class="btn btn--text" data-split="card-b">拆分</button>
             </div>
           </div>
 
@@ -123,7 +123,7 @@
               <button class="btn btn--text listen-btn" data-listen>试听 5 秒</button>
               <button class="btn btn--text" data-edit="card-c" data-mode="bind">绑定声纹</button>
               <button class="btn btn--text" data-merge="card-c">合并</button>
-              <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
+              <button class="btn btn--text" data-split="card-c">拆分</button>
             </div>
           </div>
 
@@ -152,6 +152,22 @@
           <div class="dialog-actions">
             <button class="btn btn--text" data-close>取消</button>
             <button class="btn btn--text" id="name-confirm">确认</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 拆分：勾选不属于同一人的语句，拆出为新的待确认簇 -->
+      <div class="dialog-scrim" id="split-dialog">
+        <div class="dialog">
+          <h2>拆分说话人</h2>
+          <p>勾选不属于当前说话人的语句。拆出后会生成一个新的待确认说话人，可再绑定声纹或继续合并。</p>
+          <div class="split-list" id="split-list"></div>
+          <div class="split-footer">
+            <span class="body-small muted" id="split-count">已选 0 句</span>
+            <div class="row" style="gap:4px">
+              <button class="btn btn--text" data-close>取消</button>
+              <button class="btn btn--text" id="split-confirm">拆出所选</button>
+            </div>
           </div>
         </div>
       </div>
