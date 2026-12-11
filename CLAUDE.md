@@ -1,0 +1,99 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 最高优先级规则
+
+**[rules/base.md](rules/base.md) 是本仓库最高优先级的 AI 工作规则，任何任务开始前先遵循该文件。**
+
+规则文件经 `@` 导入语法随本文件自动注入上下文（会话启动即全文生效，无需主动读取；`base.md` 优先级最高）：
+
+@rules/base.md
+@rules/product-redlines.md
+@rules/code-style.md
+@rules/testing.md
+
+## 项目现状
+
+**客户端脚手架已初始化，当前为 UI 原型阶段**（截至 2026-12-10）：
+
+- 产品方案（当前需求基线）：[docs/产品方案/移动端单机版方案-V1.0.md](docs/产品方案/移动端单机版方案-V1.0.md)
+- 历史方案：[docs/产品方案/产品方案-V0.1.md](docs/产品方案/产品方案-V0.1.md)（架构、端形态与成本部分已被 V1.0 取代；产品定位、差异化原则与合规红线继续有效）
+- 架构决策：[docs/决策/ADR-001-端侧推理与无服务端架构.md](docs/决策/ADR-001-端侧推理与无服务端架构.md)
+- AI 工作规则：`rules/`（base.md 最高优先级，code-style.md 与 testing.md 已按 Kotlin / Android 路线重写）
+- 客户端：`client/`（Kotlin + Compose，Android 单端），当前为**假数据驱动的 UI 原型**：首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置
+- 首期目标：团队自用，Android 单端单机版 MVP，4–6 周落地
+
+### 构建与验证（原型阶段）
+
+```bash
+# 构建 debug APK（首次构建需下载依赖）
+cd client && ./gradlew assembleDebug
+
+# 产物
+client/app/build/outputs/apk/debug/app-debug.apk
+```
+
+> 原型阶段完成定义基线为 `./gradlew assembleDebug` 通过；ktlint / detekt / 单元测试引入后，以 `./gradlew check` 为准（见 [rules/base.md](rules/base.md) 第 5 节）。
+> 本机 `~/.gradle/init.gradle` 注入了内网 Nexus 仓库，`client/settings.gradle.kts` 使用 `PREFER_SETTINGS` 避免冲突；仓库目录含中文，`gradle.properties` 已设置 `android.overridePathCheck=true`。
+
+## 语言约定
+
+**全局使用中文思考和对话**：与用户的交流、思考过程一律使用中文。
+
+所有文档、代码注释、接口描述、提交信息均使用**中文**撰写。
+
+## 项目概述
+
+「AI 会议纪要工具」——面向**线下面对面会议**的自用工具：一部手机或一支麦放在会议室，完成录音 → 实时转写 → 说话人识别（声纹）→ 结构化纪要生成与导出。线上会议不做（参会人身份天然已知，大厂免费功能已够用）。
+
+核心验收标准：**一场真实的两小时会议，从开始录音到拿到可直接发出的纪要，中间不需要人工修文字。**
+
+差异化只落在三处：声纹身份跨会议记忆、决议结构化落地（议题 / 决议 / 待办 / 责任人 / 截止时间）、线下会议室采集能力。
+
+## 目录结构（当前实际）
+
+```text
+client/          Android 原生（Kotlin + Jetpack Compose，首发；Windows 端后置）
+  app/src/main/
+    java/com/gbin/meeting/
+      ui/         Compose 页面（screens）、导航、主题、AppViewModel
+      domain/     数据模型
+      data/       数据层（当前为假数据仓库，后续由 Room 替换）
+      common/     工具函数
+    res/          字符串、主题等资源
+    AndroidManifest.xml
+  gradle/         版本目录（libs.versions.toml）与 wrapper
+  build.gradle.kts / settings.gradle.kts
+docs/            中文开发文档与 ADR（文档先行）
+rules/           AI 工作规则
+```
+
+> 不落地的部分：`server/`（单机版无服务端）、`e2e/`（无浏览器端，设备端验收脚本按需另立）。
+> 原型阶段尚未接入：模型推理（sherpa-onnx / ONNX Runtime）、Room、WorkManager、DeepSeek API。页面由 `AppViewModel` 的假数据驱动主流程。
+
+## 架构要点（摘自移动端单机版方案 V1.0 与 ADR-001）
+
+- **形态**：无自建服务端，客户端单机运行；语音链路全部端侧推理，唯一外部依赖是云端 LLM（默认 DeepSeek，`LlmProvider` 可切换）
+- **端侧推理**：录音（`AudioRecord` + 前台服务）→ 流式 ASR（Paraformer，sherpa-onnx）→ 按句 CAM++ 声纹 → 会中增量聚类 / 会后整场重聚类（AHC + VBx）
+- **双阶段说话人**：会中给 A/B/C 临时标签（统一"待确认"样式，不承诺实名），会后用整场音频重算并覆盖
+- **单麦多人分离**：声纹 embedding 按句提取；端侧拥有完整 embedding，会中即可聚类，不依赖云端说话人分离
+- **纪要防幻觉**：客户端校验器强制每条议题 / 决议 / 待办带 `segmentId` 与时间戳引用，校验失败带错误重试，超限降级为"原文 + 时间轴"，禁止补写编造
+- **存储**：Room + 音频文件；音频 7 天自动清理（WorkManager）；声纹向量与样本加密落盘（Keystore）
+- **降级路径**：`AsrProvider` 保留云端实现，旗舰机走本地推理、中低端机云端兜底
+
+## 产品红线（写代码前必读）
+
+详见 [rules/product-redlines.md](rules/product-redlines.md)。最常踩的三条：
+
+1. 声纹默认关闭、加密存储、可彻底删除；用户纠正样本只更新本人声纹库
+2. 纪要每条结论必须带原文时间戳引用；LLM 输出结构化校验，禁止补写编造
+3. 日志 / 埋点禁止出现音频、转写原文、声纹向量等敏感信息；音频默认 7 天自动清理
+
+## 代码规范
+
+风格细则见 [rules/code-style.md](rules/code-style.md)，由 ktlint + detekt 强制。要点：Kotlin 官方风格（4 空格缩进、行宽 120、无分号）；Compose 单向数据流与状态提升；外部能力（ASR / 声纹 / LLM / 存储）一律经 provider 接口注入；日志禁止输出音频、转写原文、声纹向量、联系人信息等敏感内容。
+
+## 测试
+
+分层与取舍见 [rules/testing.md](rules/testing.md)。要点：风险驱动，不逐文件配测试；JVM 单测（JUnit 4 + Truth + MockK + Robolectric）承载业务逻辑与契约，设备测试 + Compose UI 测试覆盖音频、前台服务与页面主流程；测试框架统一 JUnit 4（Compose UI Testing 依赖），不混用 JUnit 5；ASR / 声纹 / 聚类 / 摘要靠黄金样例回归与指标验收；单测禁止调用真实模型服务或云 LLM。

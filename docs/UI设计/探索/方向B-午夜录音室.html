@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向 B · 午夜录音室 — AI 会议纪要</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #090D0C;
+    --surface: rgba(255,255,255,.045);
+    --surface2: rgba(255,255,255,.075);
+    --line: rgba(255,255,255,.09);
+    --ink: #EAF2EE;
+    --ink2: #A6B8B0;
+    --ink3: #6E827A;
+    --teal: #6FBFA9;
+    --cyan: #5FD0D8;
+    --amber: #E0A24A;
+    --red: #FF6B6B;
+    --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+    --num: "Roboto Mono", "SFMono-Regular", Consolas, monospace;
+  }
+  html, body { margin: 0; padding: 0; background: #050807; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  .board {
+    position: relative; width: 1440px; height: 1240px; overflow: hidden; color: var(--ink);
+    background:
+      radial-gradient(760px 520px at 12% 6%, rgba(47,107,94,.42), rgba(47,107,94,0) 66%),
+      radial-gradient(680px 520px at 92% 74%, rgba(52,92,140,.30), rgba(52,92,140,0) 66%),
+      radial-gradient(520px 420px at 58% 22%, rgba(95,208,216,.10), rgba(95,208,216,0) 70%),
+      #090D0C;
+  }
+  .board::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(1400px 900px at 50% 40%, transparent 44%, rgba(0,0,0,.58) 100%);
+  }
+  .board::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+    background: linear-gradient(90deg, var(--teal), var(--cyan));
+  }
+
+  .head { position: absolute; left: 64px; top: 50px; width: 720px; z-index: 2; }
+  .kicker { font-size: 13px; font-weight: 700; color: var(--cyan); letter-spacing: .6px; }
+  .head h1 { margin: 18px 0 0; font-size: 50px; line-height: 1.14; font-weight: 300; letter-spacing: -.8px; }
+  .head h1 .hl { background: linear-gradient(90deg, #A8E8D8, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { margin: 16px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink2); width: 640px; }
+
+  .pw { position: absolute; transform-origin: top left; z-index: 3; }
+  .cap { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 9px; }
+  .cap span { color: var(--ink3); font-weight: 400; margin-left: 6px; }
+
+  /* 手机外壳（按 Android 参考尺寸改写自 skill 的 android_frame） */
+  .phone { width: 380px; height: 820px; padding: 10px; border-radius: 44px; background: #050807; box-shadow: 0 0 0 2px #202825, 0 34px 90px rgba(0,0,0,.66); position: relative; }
+  .screen { position: relative; width: 360px; height: 800px; border-radius: 36px; overflow: hidden; background: #0B100E; }
+  .statusbar { position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 11px; font-weight: 600; z-index: 20; color: var(--ink); pointer-events: none; }
+  .punch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%; background: #000; z-index: 30; }
+  .sb-icons { display: inline-flex; align-items: center; gap: 6px; }
+  .sb-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 9px; }
+  .sb-bars i { display: block; width: 2px; background: currentColor; border-radius: 1px; }
+  .sb-bars i:nth-child(1) { height: 3px; opacity: .55; }
+  .sb-bars i:nth-child(2) { height: 5px; opacity: .7; }
+  .sb-bars i:nth-child(3) { height: 7px; opacity: .85; }
+  .sb-bars i:nth-child(4) { height: 9px; }
+  .sb-bat { width: 20px; height: 9px; border: 1.4px solid currentColor; border-radius: 2px; padding: 1px; display: inline-block; }
+  .sb-bat i { display: block; width: 78%; height: 100%; background: currentColor; border-radius: 1px; }
+  .navgesture { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 104px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.38); z-index: 10; }
+
+  .content { position: absolute; top: 32px; left: 0; right: 0; bottom: 24px; overflow: hidden; padding: 14px 18px 16px; }
+
+  /* 首页 */
+  .appbar { display: flex; align-items: center; justify-content: space-between; height: 26px; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .4px; color: var(--ink); }
+  .brandmark { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(111,191,169,.12), 0 0 16px rgba(111,191,169,.65); }
+  .iconbtn { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink2); }
+  .datehead { margin-top: 22px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .date { font-size: 40px; line-height: 1; font-weight: 300; letter-spacing: -1px; color: #F4FAF7; }
+  .datesub { margin-top: 8px; font-size: 11px; color: var(--ink2); }
+  .weekstat { text-align: right; font-size: 10px; line-height: 1.7; color: var(--ink3); }
+  .weekstat b { display: block; font-size: 16px; color: var(--ink); font-weight: 400; }
+  .sectionline { margin-top: 24px; display: flex; align-items: center; gap: 10px; font-size: 10px; color: var(--ink3); letter-spacing: .5px; }
+  .sectionline::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .sessions { margin-top: 4px; }
+  .session { padding: 13px 0 14px; border-bottom: 1px solid var(--line); }
+  .session.hero { margin: 8px -8px 0; padding: 14px 12px; border: 1px solid rgba(111,191,169,.22); border-radius: 16px; background: linear-gradient(180deg, rgba(111,191,169,.09), rgba(111,191,169,.02)); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .stime { font-family: var(--num); font-size: 9px; color: var(--ink3); letter-spacing: .3px; }
+  .stitle-row { margin-top: 5px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .stitle { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -.1px; }
+  .sdur { font-size: 9px; color: var(--ink3); white-space: nowrap; }
+  .smeta { margin-top: 4px; font-size: 10px; color: var(--ink2); }
+  .sfoot { margin-top: 11px; display: flex; align-items: center; justify-content: space-between; }
+  .avatars { display: flex; align-items: center; }
+  .av { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0B100E; margin-left: -7px; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; color: #06100C; }
+  .av:first-child { margin-left: 0; }
+  .av.a { background: var(--teal); }
+  .av.b { background: #7FA8D8; }
+  .av.c { background: var(--amber); }
+  .av.d { background: #9FB3AA; }
+  .more { margin-left: 7px; font-size: 9px; color: var(--ink3); }
+  .wave { display: flex; align-items: center; gap: 2px; height: 24px; }
+  .wave i { display: block; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #A8E8D8, var(--teal)); opacity: .85; }
+  .wave.glow i { box-shadow: 0 0 7px rgba(111,191,169,.45); }
+  .wave.dim { opacity: .35; }
+  .snippet { margin-top: 12px; padding: 11px 12px; border: 1px solid rgba(111,191,169,.16); border-radius: 13px; background: rgba(111,191,169,.05); }
+  .snippet .sn-label { font-size: 9px; color: var(--teal); font-weight: 700; letter-spacing: .3px; }
+  .snippet .sn-text { margin-top: 5px; font-size: 11px; line-height: 1.6; color: var(--ink); }
+  .snippet .sn-meta { margin-top: 4px; font-size: 8px; color: var(--ink3); }
+  .home-cta { position: absolute; left: 18px; right: 18px; bottom: 14px; }
+  .record-btn { width: 100%; height: 54px; border: 0; border-radius: 16px; color: #04100C; font-family: var(--sans); font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(90deg, var(--teal), var(--cyan)); box-shadow: 0 12px 34px rgba(95,208,216,.24), inset 0 1px 0 rgba(255,255,255,.45); }
+  .recdot { width: 9px; height: 9px; border-radius: 50%; background: #05100C; }
+  .privacy { margin-top: 8px; text-align: center; font-size: 9px; color: var(--ink3); }
+
+  /* 录音页 */
+  .rec-top { display: flex; align-items: center; justify-content: space-between; }
+  .rec-pill { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 99px; background: rgba(255,107,107,.12); color: #FF9C9C; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,107,107,.22); }
+  .rec-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px rgba(255,107,107,.8); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .local-badge { font-size: 9px; color: var(--ink3); border: 1px solid var(--line); border-radius: 99px; padding: 4px 8px; }
+  .rec-title { margin-top: 18px; }
+  .rec-title h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: .1px; color: #F4FAF7; }
+  .rec-title p { margin: 6px 0 0; font-size: 10px; color: var(--ink3); }
+  .ring-wrap { margin: 18px auto 0; width: 228px; height: 228px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .aurora { position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, rgba(95,208,216,.20), transparent 58%), radial-gradient(circle at 65% 70%, rgba(47,107,94,.30), transparent 60%); filter: blur(2px); }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(111,191,169,.16); }
+  .ring.r2 { inset: 18px; border-color: rgba(111,191,169,.24); }
+  .ring.r3 { inset: 36px; border-color: rgba(111,191,169,.34); }
+  .ring.r4 { inset: 54px; border-color: rgba(111,191,169,.48); }
+  .ring-spin { position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(from 200deg, rgba(111,191,169,0), var(--cyan), rgba(111,191,169,0) 42%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px)); animation: spin 9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .timerbox { text-align: center; position: relative; z-index: 2; }
+  .timer { font-family: var(--num); font-size: 44px; line-height: 1; font-weight: 500; letter-spacing: -1px; color: #F4FAF7; font-variant-numeric: tabular-nums; text-shadow: 0 0 24px rgba(111,191,169,.35); }
+  .timer-sub { margin-top: 9px; font-size: 9px; color: var(--ink3); letter-spacing: 1.4px; }
+  .livewave { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 3px; height: 54px; }
+  .livewave i { display: block; width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--cyan), var(--teal)); opacity: .95; box-shadow: 0 0 8px rgba(95,208,216,.35); }
+  .transcript-head { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--ink3); }
+  .transcript { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+  .tline { display: grid; grid-template-columns: 28px 1fr 34px; gap: 9px; align-items: start; padding: 8px 9px; border-radius: 10px; border: 1px solid transparent; }
+  .tline.current { background: rgba(111,191,169,.08); border-color: rgba(111,191,169,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.03); }
+  .tspeaker { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--ink2); padding-top: 1px; }
+  .spdot { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+  .spdot.a { background: var(--teal); color: var(--teal); }
+  .spdot.b { background: #7FA8D8; color: #7FA8D8; }
+  .ttext { font-size: 12px; line-height: 1.65; color: #D6E4DE; }
+  .ttime { font-family: var(--num); font-size: 9px; color: var(--ink3); text-align: right; padding-top: 2px; }
+  .rec-actions { position: absolute; left: 18px; right: 18px; bottom: 12px; display: grid; grid-template-columns: 84px 1fr; gap: 10px; }
+  .btn-ghost { height: 50px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: var(--ink2); font-family: var(--sans); font-size: 13px; font-weight: 700; }
+  .btn-rec { height: 50px; border: 0; border-radius: 14px; background: linear-gradient(90deg, #F35E5E, var(--red)); color: #1A0505; font-family: var(--sans); font-size: 14px; font-weight: 800; box-shadow: 0 10px 30px rgba(255,107,107,.22), inset 0 1px 0 rgba(255,255,255,.32); }
+
+  /* 纪要页 */
+  .sum-appbar { display: flex; align-items: center; justify-content: space-between; height: 26px; color: var(--ink2); }
+  .sum-appbar .back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+  .sum-title { margin-top: 16px; font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.2px; color: #F4FAF7; }
+  .sum-meta { margin-top: 7px; font-size: 10px; color: var(--ink3); }
+  .sum-rule { margin-top: 13px; height: 1px; background: var(--line); }
+  .sum-stamp { margin-top: 10px; display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--teal); font-weight: 700; }
+  .sum-stamp .tick { width: 15px; height: 15px; border-radius: 50%; background: rgba(111,191,169,.14); border: 1px solid rgba(111,191,169,.3); display: inline-flex; align-items: center; justify-content: center; font-size: 9px; }
+  .doc { margin-top: 8px; }
+  .sec { margin-top: 11px; }
+  .sec-head { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; letter-spacing: .4px; color: var(--ink2); }
+  .stamp { width: 15px; height: 15px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #06100C; font-weight: 800; }
+  .stamp.topic { background: var(--cyan); box-shadow: 0 0 10px rgba(95,208,216,.35); }
+  .stamp.decision { background: var(--teal); box-shadow: 0 0 10px rgba(111,191,169,.32); }
+  .stamp.todo { background: var(--amber); box-shadow: 0 0 10px rgba(224,162,74,.28); }
+  .sec-count { font-size: 9px; color: var(--ink3); font-weight: 400; }
+  .item { padding: 6px 0 7px; border-bottom: 1px solid rgba(255,255,255,.055); }
+  .item:last-child { border-bottom: 0; }
+  .item-line { display: flex; align-items: baseline; gap: 7px; }
+  .ts { font-family: var(--num); font-size: 9px; color: var(--ink2); background: rgba(255,255,255,.045); border: 1px solid var(--line); border-radius: 99px; padding: 2px 6px; white-space: nowrap; }
+  .item-text { font-size: 12px; line-height: 1.62; color: var(--ink); }
+  .item-sub { margin-top: 4px; font-size: 9px; color: var(--ink3); }
+  .quote { margin-top: 5px; padding: 5px 8px; border-left: 2px solid var(--teal); background: rgba(111,191,169,.07); font-size: 10px; line-height: 1.6; color: var(--ink2); }
+  .quote b { font-weight: 700; color: var(--ink); }
+  .todo-meta { margin-top: 4px; display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip { font-size: 9px; padding: 2px 6px; border-radius: 99px; }
+  .chip.owner { background: rgba(111,191,169,.14); color: #A8E8D8; }
+  .chip.due { background: rgba(224,162,74,.12); color: #E9C48C; }
+  .export { position: absolute; left: 18px; right: 18px; bottom: 12px; display: grid; grid-template-columns: 1fr 92px; gap: 9px; padding-top: 10px; background: linear-gradient(180deg, rgba(11,16,14,0), #0B100E 28%); }
+  .btn-export { height: 48px; border: 0; border-radius: 13px; background: linear-gradient(90deg, var(--teal), var(--cyan)); color: #04100C; font-family: var(--sans); font-size: 13px; font-weight: 800; box-shadow: 0 8px 24px rgba(95,208,216,.18); }
+  .btn-copy { height: 48px; border-radius: 13px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: var(--ink2); font-family: var(--sans); font-size: 13px; font-weight: 700; }
+
+  /* 说明与组件 */
+  .notes { position: absolute; left: 1182px; top: 330px; width: 206px; z-index: 4; }
+  .notes h3 { margin: 0; font-size: 12px; font-weight: 700; color: var(--ink); }
+  .note { padding: 12px 0; border-top: 1px solid var(--line); }
+  .note:first-of-type { margin-top: 10px; }
+  .note .nlabel { font-size: 9px; color: var(--cyan); font-weight: 700; letter-spacing: .4px; }
+  .note .ntext { margin-top: 5px; font-size: 10px; line-height: 1.7; color: var(--ink2); }
+  .palette { position: absolute; left: 1182px; top: 850px; width: 206px; padding-top: 13px; border-top: 1px solid var(--line); z-index: 4; }
+  .palette .plabel { font-size: 9px; color: var(--cyan); font-weight: 700; letter-spacing: .4px; }
+  .sw-row { display: flex; gap: 6px; margin-top: 9px; }
+  .sw-item { flex: 1; }
+  .sw { display: block; height: 36px; border-radius: 7px; border: 1px solid rgba(255,255,255,.12); }
+  .sw-name { margin-top: 5px; font-size: 8px; color: var(--ink2); }
+  .sw-hex { margin-top: 1px; font-family: var(--num); font-size: 7px; color: var(--ink3); }
+  .inspect { position: absolute; left: 560px; top: 1042px; width: 300px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 18px 50px rgba(0,0,0,.35); z-index: 4; }
+  .inspect .ilabel { font-size: 9px; color: var(--ink3); }
+  .inspect .iwave { margin-top: 12px; display: flex; align-items: center; gap: 2px; height: 40px; }
+  .inspect .iwave i { width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--cyan), var(--teal)); box-shadow: 0 0 8px rgba(95,208,216,.35); }
+  .inspect .inote { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 8px; line-height: 1.6; color: var(--ink3); }
+  .foot { position: absolute; left: 64px; top: 1204px; width: 460px; display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); letter-spacing: .2px; z-index: 2; }
+
+  /* 可读性下限：标签 12px、正文 14px */
+  .statusbar, .sum-appbar, .stime, .sdur, .smeta, .more, .datesub, .weekstat,
+  .sectionline, .privacy, .rec-title p, .local-badge, .timer-sub, .transcript-head,
+  .tspeaker, .ttime, .sum-meta, .sum-stamp, .sec-head, .sec-count, .ts, .item-sub,
+  .quote, .chip, .note .nlabel, .palette .plabel, .sw-name, .sw-hex,
+  .inspect .ilabel, .snippet .sn-label, .snippet .sn-meta, .foot { font-size: 12px; }
+  .ttext, .item-text, .snippet .sn-text, .note .ntext, .inspect .inote { font-size: 14px; }
+  .av { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="head">
+    <div class="kicker">方向 B · 午夜录音室</div>
+    <h1>把一场会议，<br>听成一条有形状的<span class="hl">声波</span></h1>
+    <p class="lede">线下会议发生在关灯的会议室里。录音页就是那间房：近黑底、极光青、发光波形；首页是声轨库，纪要是把声轨压成一页可发的母带。</p>
+  </div>
+
+  <!-- 录音页：主场景 -->
+  <div class="pw" style="left:64px; top:318px; transform:scale(1.05);">
+    <div class="cap">录音页 <span>主场景 · 发光波形</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="sb-icons"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M6.5 9a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M2.8 6a5 5 0 017.4 0" stroke="currentColor" stroke-width="1.1"/><path d="M.6 3.4a10 10 0 0111.8 0" stroke="currentColor" stroke-width="1.1" opacity=".55"/></svg><span class="sb-bat"><i></i></span></span></div>
+        <div class="punch"></div>
+        <div class="content">
+          <div class="rec-top">
+            <span class="rec-pill"><span class="dot"></span>录音中</span>
+            <span class="local-badge">仅本机处理</span>
+          </div>
+          <div class="rec-title">
+            <h2>移动端方案评审</h2>
+            <p>会议室 3 · 4 位说话人 · 声纹待确认</p>
+          </div>
+
+          <div class="ring-wrap">
+            <span class="aurora"></span>
+            <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span>
+            <span class="ring-spin"></span>
+            <div class="timerbox">
+              <div class="timer">42:18</div>
+              <div class="timer-sub">已录制</div>
+            </div>
+          </div>
+
+          <div class="livewave">
+            <i style="height:8px"></i><i style="height:17px"></i><i style="height:31px"></i><i style="height:19px"></i><i style="height:43px"></i><i style="height:25px"></i><i style="height:12px"></i><i style="height:35px"></i><i style="height:47px"></i><i style="height:21px"></i><i style="height:10px"></i><i style="height:29px"></i><i style="height:39px"></i><i style="height:16px"></i><i style="height:45px"></i><i style="height:23px"></i><i style="height:9px"></i><i style="height:33px"></i><i style="height:41px"></i><i style="height:15px"></i><i style="height:27px"></i><i style="height:37px"></i><i style="height:19px"></i><i style="height:7px"></i><i style="height:25px"></i><i style="height:35px"></i><i style="height:13px"></i><i style="height:21px"></i><i style="height:31px"></i><i style="height:11px"></i><i style="height:19px"></i><i style="height:27px"></i>
+          </div>
+
+          <div class="transcript-head"><span>实时转写</span><span>按句识别 · 不承诺实名</span></div>
+          <div class="transcript">
+            <div class="tline">
+              <div class="tspeaker"><span class="spdot a"></span>A</div>
+              <div class="ttext">今天主要过一下移动端方案的三个问题。</div>
+              <div class="ttime">00:03</div>
+            </div>
+            <div class="tline">
+              <div class="tspeaker"><span class="spdot b"></span>B</div>
+              <div class="ttext">端侧模型能不能跑，得先做真机验证。</div>
+              <div class="ttime">00:11</div>
+            </div>
+            <div class="tline current">
+              <div class="tspeaker"><span class="spdot a"></span>A</div>
+              <div class="ttext">我建议 M0 先跑两小时连续录音，看看功耗发热。</div>
+              <div class="ttime">00:24</div>
+            </div>
+          </div>
+
+          <div class="rec-actions">
+            <button class="btn-ghost">暂停</button>
+            <button class="btn-rec">结束并生成纪要</button>
+          </div>
+        </div>
+        <div class="navgesture"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首页 -->
+  <div class="pw" style="left:560px; top:360px; transform:scale(.78);">
+    <div class="cap">首页 <span>声轨库</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="sb-icons"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M6.5 9a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M2.8 6a5 5 0 017.4 0" stroke="currentColor" stroke-width="1.1"/><path d="M.6 3.4a10 10 0 0111.8 0" stroke="currentColor" stroke-width="1.1" opacity=".55"/></svg><span class="sb-bat"><i></i></span></span></div>
+        <div class="punch"></div>
+        <div class="content">
+          <div class="appbar">
+            <div class="brand"><span class="brandmark"></span>会议纪要</div>
+            <span class="iconbtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span>
+          </div>
+
+          <div class="datehead">
+            <div>
+              <div class="date">12.11</div>
+              <div class="datesub">周五 · 最近 7 天</div>
+            </div>
+            <div class="weekstat"><b>3 场</b>会议</div>
+          </div>
+
+          <div class="sectionline">最近会议</div>
+
+          <div class="sessions">
+            <div class="session hero">
+              <div class="stime">12/9 · 14:00</div>
+              <div class="stitle-row"><span class="stitle">移动端方案评审</span><span class="sdur">58 分钟</span></div>
+              <div class="smeta">4 位说话人 · 6 条结论</div>
+              <div class="sfoot">
+                <div class="avatars"><span class="av a">A</span><span class="av b">B</span><span class="av c">C</span><span class="av d">D</span><span class="more">4 人</span></div>
+                <div class="wave glow"><i style="height:6px"></i><i style="height:15px"></i><i style="height:21px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:8px"></i><i style="height:22px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:17px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:5px"></i></div>
+              </div>
+            </div>
+
+            <div class="session">
+              <div class="stime">12/8 · 10:00</div>
+              <div class="stitle-row"><span class="stitle">项目周会</span><span class="sdur">32 分钟</span></div>
+              <div class="smeta">6 位说话人 · 4 条结论</div>
+              <div class="sfoot">
+                <div class="avatars"><span class="av a">A</span><span class="av b">B</span><span class="av c">C</span><span class="av d">D</span><span class="more">6 人</span></div>
+                <div class="wave dim"><i style="height:8px"></i><i style="height:15px"></i><i style="height:7px"></i><i style="height:18px"></i><i style="height:11px"></i><i style="height:6px"></i><i style="height:14px"></i><i style="height:9px"></i><i style="height:19px"></i><i style="height:7px"></i><i style="height:12px"></i><i style="height:5px"></i><i style="height:10px"></i></div>
+              </div>
+            </div>
+
+            <div class="session">
+              <div class="stime">12/5 · 16:00</div>
+              <div class="stitle-row"><span class="stitle">需求对齐会</span><span class="sdur">41 分钟</span></div>
+              <div class="smeta">3 位说话人 · 3 条结论</div>
+              <div class="sfoot">
+                <div class="avatars"><span class="av a">A</span><span class="av b">B</span><span class="av c">C</span><span class="more">3 人</span></div>
+                <div class="wave dim"><i style="height:7px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:16px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:15px"></i><i style="height:6px"></i><i style="height:10px"></i><i style="height:4px"></i><i style="height:9px"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="snippet">
+            <div class="sn-label">上次结论</div>
+            <div class="sn-text">「M0 先跑两小时连续录音，看看功耗发热。」</div>
+            <div class="sn-meta">00:24 · 移动端方案评审 · 王五负责</div>
+          </div>
+
+          <div class="home-cta">
+            <button class="record-btn"><span class="recdot"></span>开始录音</button>
+            <div class="privacy">录音、转写与声纹仅在本机处理</div>
+          </div>
+        </div>
+        <div class="navgesture"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 纪要页 -->
+  <div class="pw" style="left:880px; top:560px; transform:scale(.78);">
+    <div class="cap">纪要页 <span>压成母带</span></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="sb-icons"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M6.5 9a1 1 0 100-2 1 1 0 000 2z" fill="currentColor"/><path d="M2.8 6a5 5 0 017.4 0" stroke="currentColor" stroke-width="1.1"/><path d="M.6 3.4a10 10 0 0111.8 0" stroke="currentColor" stroke-width="1.1" opacity=".55"/></svg><span class="sb-bat"><i></i></span></span></div>
+        <div class="punch"></div>
+        <div class="content" style="padding-left:20px; padding-right:20px;">
+          <div class="sum-appbar">
+            <span class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>返回</span>
+            <span style="font-size:12px;font-weight:700;color:#EAF2EE;">会议纪要</span>
+            <span style="font-size:12px;color:#A6B8B0;">导出</span>
+          </div>
+
+          <div class="sum-title">移动端方案评审</div>
+          <div class="sum-meta">12月9日 14:00 · 58 分钟 · 4 位说话人</div>
+          <div class="sum-rule"></div>
+          <div class="sum-stamp"><span class="tick">✓</span>6 条结论 · 每条都带原文时间戳</div>
+
+          <div class="doc">
+            <div class="sec">
+              <div class="sec-head"><span class="stamp topic">议</span>议题<span class="sec-count">2 条</span></div>
+              <div class="item">
+                <div class="item-line"><span class="ts">00:03</span><span class="item-text">移动端方案落地路径评审</span></div>
+                <div class="item-sub">说话人 A · 原文已折叠</div>
+              </div>
+              <div class="item">
+                <div class="item-line"><span class="ts">00:11</span><span class="item-text">端侧模型真机验证：功耗与准确率</span></div>
+                <div class="item-sub">说话人 A · 原文已折叠</div>
+              </div>
+            </div>
+
+            <div class="sec">
+              <div class="sec-head"><span class="stamp decision">决</span>决议<span class="sec-count">2 条</span></div>
+              <div class="item">
+                <div class="item-line"><span class="ts">00:24</span><span class="item-text">M0 阶段先做两小时连续录音与功耗压测</span></div>
+                <div class="quote"><b>原文</b>：「我建议 M0 先跑两小时连续录音，看看功耗发热。」</div>
+              </div>
+              <div class="item">
+                <div class="item-line"><span class="ts">00:31</span><span class="item-text">纪要引用校验放在客户端实现</span></div>
+              </div>
+            </div>
+
+            <div class="sec">
+              <div class="sec-head"><span class="stamp todo">办</span>待办<span class="sec-count">2 条</span></div>
+              <div class="item">
+                <div class="item-line"><span class="ts">00:52</span><span class="item-text">输出 M0 验证结论</span></div>
+                <div class="todo-meta"><span class="chip owner">王五</span><span class="chip due">12月17日</span></div>
+              </div>
+              <div class="item">
+                <div class="item-line"><span class="ts">00:45</span><span class="item-text">完成 Word 导出原型</span></div>
+                <div class="todo-meta"><span class="chip owner">李四</span><span class="chip due">12月15日</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="export">
+            <button class="btn-export">导出 Word</button>
+            <button class="btn-copy">复制</button>
+          </div>
+        </div>
+        <div class="navgesture"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方向说明 -->
+  <div class="notes">
+    <h3>这个方向借了什么</h3>
+    <div class="note">
+      <div class="nlabel">主屏形态</div>
+      <div class="ntext">一场会议是一条发光的声轨。首页不是卡片列表，是声轨库。</div>
+    </div>
+    <div class="note">
+      <div class="nlabel">签名处</div>
+      <div class="ntext">录音页的环形计时器：四层声纹环 + 一条缓慢转动的极光弧。</div>
+    </div>
+    <div class="note">
+      <div class="nlabel">颜色来源</div>
+      <div class="ntext">关灯会议室的黑、设备指示灯的极光青、录制键的红。只保留一束主光。</div>
+    </div>
+    <div class="note">
+      <div class="nlabel">form 来自内容</div>
+      <div class="ntext">线下会议发生在暗房间里，所以录音页就该是那间房；纪要则是把声轨压成的母带。</div>
+    </div>
+  </div>
+
+  <div class="palette">
+    <div class="plabel">色彩锚点</div>
+    <div class="sw-row">
+      <div class="sw-item"><span class="sw" style="background:#090D0C;"></span><div class="sw-name">近黑</div><div class="sw-hex">090D0C</div></div>
+      <div class="sw-item"><span class="sw" style="background:#6FBFA9;"></span><div class="sw-name">极光</div><div class="sw-hex">6FBFA9</div></div>
+      <div class="sw-item"><span class="sw" style="background:#5FD0D8;"></span><div class="sw-name">冷青</div><div class="sw-hex">5FD0D8</div></div>
+      <div class="sw-item"><span class="sw" style="background:#FF6B6B;"></span><div class="sw-name">录制</div><div class="sw-hex">FF6B6B</div></div>
+    </div>
+  </div>
+
+  <div class="inspect">
+    <div class="ilabel">签名组件 · 实时波形</div>
+    <div class="iwave">
+      <i style="height:6px"></i><i style="height:12px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:30px"></i><i style="height:18px"></i><i style="height:9px"></i><i style="height:25px"></i><i style="height:34px"></i><i style="height:15px"></i><i style="height:7px"></i><i style="height:21px"></i><i style="height:28px"></i><i style="height:12px"></i><i style="height:32px"></i><i style="height:17px"></i><i style="height:6px"></i><i style="height:24px"></i><i style="height:30px"></i><i style="height:11px"></i><i style="height:20px"></i><i style="height:27px"></i><i style="height:14px"></i><i style="height:5px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:23px"></i><i style="height:8px"></i><i style="height:14px"></i><i style="height:20px"></i>
+    </div>
+    <div class="inote">Canvas 每秒 60 帧，只保留最近 3 秒窗口；录音回调线程不做绘制，重活投递到专用协程。</div>
+  </div>
+
+  <div class="foot"><span>AI 会议纪要 · Android 单机版原型</span><span>方向 B / 午夜录音室 · 2026-12-11</span></div>
+</div>
+</body>
+</html>
