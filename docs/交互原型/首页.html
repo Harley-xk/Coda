@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首页 · Coda 交互原型</title>
+<link rel="stylesheet" href="资源/tokens.css">
+<link rel="stylesheet" href="资源/app.css">
+</head>
+<body data-page="home">
+
+<nav class="proto-nav">
+  <a href="索引.html">索引</a>
+  <a href="首次引导.html">首次引导</a>
+  <a href="首页.html">首页</a>
+  <a href="录音.html">录音</a>
+  <a href="会后处理.html">会后处理</a>
+  <a href="说话人确认.html">说话人确认</a>
+  <a href="会议纪要.html">会议纪要</a>
+  <a href="设置.html">设置</a>
+</nav>
+
+<div class="stage">
+  <div class="stage-inner">
+    <div class="phone">
+      <div class="statusbar">9:41<span class="status-icons">▮▮▮</span></div>
+
+      <div class="screen">
+        <header class="topbar">
+          <h1>会议</h1>
+          <a class="icon-btn" href="设置.html" aria-label="设置">
+            <span data-icon="settings"></span>
+          </a>
+        </header>
+
+        <main class="content">
+          <p class="body-small muted" style="margin:4px 0 14px">12 月 11 日 · 星期四</p>
+
+          <h2 class="title-medium" style="margin:0 0 8px">最近会议</h2>
+          <div class="card list-card">
+            <a class="meeting-item" href="会议纪要.html">
+              <h2>移动端方案评审</h2>
+              <div class="meeting-meta">
+                <span>12 月 9 日 14:00</span>
+                <span>·</span>
+                <span>58 分钟</span>
+                <span>·</span>
+                <span>4 位发言人</span>
+              </div>
+            </a>
+            <a class="meeting-item" href="会议纪要.html">
+              <h2>项目周会</h2>
+              <div class="meeting-meta">
+                <span>12 月 8 日 10:00</span>
+                <span>·</span>
+                <span>32 分钟</span>
+                <span>·</span>
+                <span>6 位发言人</span>
+              </div>
+            </a>
+          </div>
+
+          <h2 class="title-medium" style="margin:24px 0 8px">上次结论</h2>
+          <div class="card">
+            <p class="body-medium" style="margin:0">M0 阶段先做两小时连续录音与功耗压测</p>
+            <p class="body-small muted" style="margin:8px 0 0">12 月 9 日 · 移动端方案评审 · 说话人 B</p>
+          </div>
+        </main>
+
+        <footer class="bottombar">
+          <a class="btn" href="录音.html">
+            <span data-icon="mic"></span>
+            开始录音
+          </a>
+        </footer>
+      </div>
+
+      <div class="snackbar"></div>
+    </div>
+
+    <aside class="notes">
+      <h2>首页</h2>
+      <h3>结构</h3>
+      <ul>
+        <li>TopAppBar（64dp）+ 会议列表 + 上次结论 + 底部主按钮</li>
+        <li>会议项可点进纪要；设置入口在右上角</li>
+      </ul>
+      <h3>Compose 映射</h3>
+      <ul>
+        <li><code>Scaffold</code> + <code>TopAppBar</code></li>
+        <li>列表用 <code>LazyColumn</code>，项之间 1dp divider</li>
+        <li>主按钮 <code>Button</code>，底部 <code>Surface</code> 吸底</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<script src="资源/app.js"></script>
+</body>
+</html>

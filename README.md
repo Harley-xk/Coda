@@ -21,9 +21,9 @@ Coda 是一款面向**线下面对面会议**的 AI 会议纪要工具：一部�
 
 ## 当前进度
 
-> **UI 原型阶段**：页面由假数据驱动，模型推理（ASR / 声纹 / 聚类）、Room、WorkManager、云端 LLM 尚未接入。
+> **HTML 交互原型阶段**：以 `docs/交互原型/` 下的逐页可交互 HTML 为唯一原型；Android 侧仅保留工程骨架与主题 token，正式实现按 [映射规范](docs/技术设计/HTML原型与Compose映射规范.md) 一比一还原。
 
-已完成：首次启动引导（含声纹授权）→ 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置的完整页面流转与视觉设计体系（颜色 / 字体 / 形状 / 间距 / 动效 token 化）。
+已完成：首次启动引导（含声纹授权）→ 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置的完整交互原型，以及可映射到 Compose 的设计 token 体系（颜色 / 字体 / 形状 / 间距 / 动效）。
 
 ## 主流程
 
@@ -41,33 +41,38 @@ flowchart LR
 
 ## 技术栈
 
-- **客户端**：Kotlin + Jetpack Compose（Android 单端，minSdk 29）
+- **客户端**：Kotlin + Jetpack Compose（Android 单端，minSdk 29；当前为工程骨架）
 - **端侧推理（规划）**：sherpa-onnx（Paraformer ASR）+ CAM++ 声纹，会中增量聚类 / 会后 AHC + VBx 重聚类
 - **架构**：无自建服务端，客户端单机运行；ASR / 声纹 / LLM / 存储一律经 provider 接口注入，可本地 / 云端切换
 
-## 构建
+## 构建与原型
 
-需要 Android SDK 与 JDK 17+。
+交互原型无需构建：直接用浏览器打开 [`docs/交互原型/索引.html`](docs/交互原型/索引.html) 即可逐页走查。
+
+Android 工程骨架需要 Android SDK 与 JDK 17+：
 
 ```bash
-cd client
+cd android
 ./gradlew assembleDebug
 ```
 
-产物：`client/app/build/outputs/apk/debug/app-debug.apk`
+产物：`android/app/build/outputs/apk/debug/app-debug.apk`（当前为占位入口）
 
 > 原型阶段以 `./gradlew assembleDebug` 通过为完成基线；ktlint / detekt / 单测接入后以 `./gradlew check` 为准。
 
 ## 目录结构
 
 ```text
-client/    Android 客户端（Kotlin + Jetpack Compose）
-docs/      产品方案、技术设计与 ADR
-rules/     AI 工作规则（基础约定 / 产品红线 / 代码风格 / 测试策略）
+android/         Android 工程骨架（Kotlin + Compose），页面待实现
+docs/            产品方案、技术设计与 ADR
+docs/交互原型/    逐页可交互 HTML 原型（当前唯一原型）
+rules/           AI 工作规则（基础约定 / 产品红线 / 代码风格 / 测试策略）
 ```
 
 ## 文档
 
+- [交互原型入口](docs/交互原型/索引.html)（浏览器直接打开）
+- [HTML 原型与 Compose 映射规范](docs/技术设计/HTML原型与Compose映射规范.md)
 - [产品方案：移动端单机版 V1.0](docs/产品方案/移动端单机版方案-V1.0.md)
 - [ADR-001：端侧推理与无服务端架构](docs/决策/ADR-001-端侧推理与无服务端架构.md)
 - [视觉设计规划方案](docs/UI设计/视觉设计规划方案.md)

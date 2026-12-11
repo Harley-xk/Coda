@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会后处理 · Coda 交互原型</title>
+<link rel="stylesheet" href="资源/tokens.css">
+<link rel="stylesheet" href="资源/app.css">
+</head>
+<body data-page="processing">
+
+<nav class="proto-nav">
+  <a href="索引.html">索引</a>
+  <a href="首次引导.html">首次引导</a>
+  <a href="首页.html">首页</a>
+  <a href="录音.html">录音</a>
+  <a href="会后处理.html">会后处理</a>
+  <a href="说话人确认.html">说话人确认</a>
+  <a href="会议纪要.html">会议纪要</a>
+  <a href="设置.html">设置</a>
+</nav>
+
+<div class="stage">
+  <div class="stage-inner">
+    <div class="phone">
+      <div class="statusbar">9:41<span class="status-icons">▮▮▮</span></div>
+
+      <div class="screen">
+        <header class="topbar topbar--title-only">
+          <h1>会后处理</h1>
+        </header>
+
+        <main class="content">
+          <div class="processing-lead">
+            <h2 class="title-large">正在整理这场会议</h2>
+            <p class="body-small muted" style="margin:8px 0 0">
+              正在用整场音频重新聚类，结果将覆盖会中临时标签
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="step">
+              <div class="step-marker"><span data-icon="check"></span></div>
+              <div>
+                <h3>转写整理</h3>
+                <p>整场音频分句与时间戳校准</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-marker"><span data-icon="check"></span></div>
+              <div>
+                <h3>声纹提取</h3>
+                <p>逐句 CAM++ 提取声纹向量</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-marker"><span data-icon="check"></span></div>
+              <div>
+                <h3>说话人聚类</h3>
+                <p>整场 AHC + VBx 重聚类，覆盖会中标签</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-marker"><span data-icon="check"></span></div>
+              <div>
+                <h3>生成纪要</h3>
+                <p>云端 LLM 结构化输出并校验引用</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="body-small muted" style="margin:16px 0 0;text-align:center">
+            原型演示：约 4 秒后自动进入说话人确认
+          </p>
+        </main>
+      </div>
+
+      <div class="snackbar"></div>
+    </div>
+
+    <aside class="notes">
+      <h2>会后处理</h2>
+      <h3>状态</h3>
+      <ul>
+        <li>步骤依次 active → done</li>
+        <li>全部完成后自动进入说话人确认</li>
+      </ul>
+      <h3>Compose 映射</h3>
+      <ul>
+        <li>步骤：<code>Row</code> + 圆形标记（完成后填充主色）</li>
+        <li>active 用 <code>CircularProgressIndicator</code>（24dp）替代旋转边框</li>
+        <li>流程编排在 ViewModel 的状态机中，页面只渲染状态</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<script src="资源/app.js"></script>
+</body>
+</html>

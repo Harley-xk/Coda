@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>说话人确认 · Coda 交互原型</title>
+<link rel="stylesheet" href="资源/tokens.css">
+<link rel="stylesheet" href="资源/app.css">
+</head>
+<body data-page="speakers">
+
+<nav class="proto-nav">
+  <a href="索引.html">索引</a>
+  <a href="首次引导.html">首次引导</a>
+  <a href="首页.html">首页</a>
+  <a href="录音.html">录音</a>
+  <a href="会后处理.html">会后处理</a>
+  <a href="说话人确认.html">说话人确认</a>
+  <a href="会议纪要.html">会议纪要</a>
+  <a href="设置.html">设置</a>
+</nav>
+
+<div class="stage">
+  <div class="stage-inner">
+    <div class="phone">
+      <div class="statusbar">9:41<span class="status-icons">▮▮▮</span></div>
+
+      <div class="screen">
+        <header class="topbar">
+          <button class="icon-btn icon-btn--muted" aria-label="返回" disabled>
+            <span data-icon="back"></span>
+          </button>
+          <h1>确认说话人</h1>
+        </header>
+
+        <main class="content">
+          <p class="body-small muted" style="margin:4px 0 14px">
+            已按声纹库预填姓名：确认无误可直接整体确认，只需纠正识别错误的人。
+          </p>
+
+          <div class="card speaker-card" id="card-a">
+            <div class="speaker-head">
+              <div class="avatar">A</div>
+              <div style="flex:1;min-width:0">
+                <div class="speaker-name">
+                  <h2>张三</h2>
+                  <span class="badge">声纹库匹配</span>
+                </div>
+                <div class="speaker-sub">说话人 A · 18:42</div>
+              </div>
+              <button class="btn btn--text" data-toast="正在播放该说话人 5 秒采样（原型演示）">试听 5 秒</button>
+            </div>
+            <p class="speaker-quote">“今天主要过一下移动端方案的三个问题。”</p>
+            <div class="speaker-actions">
+              <button class="btn btn--text" data-rename="card-a">修改姓名</button>
+              <button class="btn btn--text" data-toast="合并前请试听两簇采样（原型演示）">合并</button>
+              <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
+            </div>
+          </div>
+
+          <div class="card speaker-card" id="card-b">
+            <div class="speaker-head">
+              <div class="avatar">B</div>
+              <div style="flex:1;min-width:0">
+                <div class="speaker-name">
+                  <h2>张三</h2>
+                  <span class="badge">声纹库匹配</span>
+                </div>
+                <div class="speaker-sub">说话人 B · 12:05</div>
+              </div>
+              <button class="btn btn--text" data-toast="正在播放该说话人 5 秒采样（原型演示）">试听 5 秒</button>
+            </div>
+            <p class="conflict-note">两簇疑似同一人，请合并或修改其一</p>
+            <p class="speaker-quote">“我建议 M0 先跑两小时连续录音，看看功耗发热。”</p>
+            <div class="speaker-actions">
+              <button class="btn btn--text" data-rename="card-b">修改姓名</button>
+              <button class="btn btn--text" data-toast="合并前请试听两簇采样（原型演示）">合并</button>
+              <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
+            </div>
+          </div>
+
+          <div class="card speaker-card" id="card-c">
+            <div class="speaker-head">
+              <div class="avatar">C</div>
+              <div style="flex:1;min-width:0">
+                <div class="speaker-name">
+                  <h2 class="pending">待确认</h2>
+                </div>
+                <div class="speaker-sub">说话人 C · 09:30</div>
+              </div>
+              <button class="btn btn--text" data-toast="正在播放该说话人 5 秒采样（原型演示）">试听 5 秒</button>
+            </div>
+            <p class="speaker-quote">“导出先做 Word，飞书集成放到 V1。”</p>
+            <div class="speaker-actions">
+              <button class="btn btn--text" data-rename="card-c">修改姓名</button>
+              <button class="btn btn--text" data-toast="合并前请试听两簇采样（原型演示）">合并</button>
+              <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
+            </div>
+          </div>
+
+          <p class="pending-notice">还有 1 位发言人待确认，将使用默认标签</p>
+        </main>
+
+        <footer class="bottombar">
+          <a class="btn" href="会议纪要.html">确认并生成纪要</a>
+        </footer>
+      </div>
+
+      <div class="dialog-scrim" id="rename-dialog">
+        <div class="dialog">
+          <h2>修改姓名</h2>
+          <p>选择该说话人的姓名，或清除当前绑定。</p>
+          <div class="dialog-actions" style="flex-direction:column;align-items:stretch;gap:0;margin-top:12px">
+            <button class="btn btn--text rename-option" data-name="张三" style="justify-content:flex-start">张三</button>
+            <button class="btn btn--text rename-option" data-name="李四" style="justify-content:flex-start">李四</button>
+            <button class="btn btn--text rename-option" data-name="王五" style="justify-content:flex-start">王五</button>
+            <button class="btn btn--text text-danger" data-close style="justify-content:flex-start">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="snackbar"></div>
+    </div>
+
+    <aside class="notes">
+      <h2>说话人确认</h2>
+      <h3>状态</h3>
+      <ul>
+        <li>A：高置信匹配，预填「张三」+ 来源标签</li>
+        <li>B：与 A 同名，触发冲突提示（演示）</li>
+        <li>C：无匹配，显示「待确认」</li>
+        <li>底部提示待确认数量，不阻塞整体确认</li>
+        <li>点「修改姓名」→ 选择项写回当前卡片</li>
+      </ul>
+      <h3>Compose 映射</h3>
+      <ul>
+        <li>卡片：<code>Card</code>；三种姓名状态用 <code>when</code> 分支</li>
+        <li>来源标签：<code>Surface(shape = 8dp)</code> + <code>labelSmall</code></li>
+        <li>整体确认：底部 <code>Button</code>，待确认提示在上方</li>
+        <li>操作弹层：<code>AlertDialog</code> / <code>DropdownMenu</code></li>
+      </ul>
+      <h3>红线</h3>
+      <ul>
+        <li>预填只是草稿，整体确认才写绑定</li>
+        <li>合并前必须试听两簇各 5 秒采样</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<script src="资源/app.js"></script>
+</body>
+</html>
