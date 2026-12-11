@@ -98,9 +98,14 @@ class AppViewModel : ViewModel() {
     fun mergeFirstTwoClusters() {
         val current = _clusters.value
         if (current.size < 2) return
-        val merged = current[0].copy(
-            label = "${current[0].label}+${current[1].label}",
-            boundName = current[0].boundName ?: current[1].boundName,
+        val first = current[0]
+        val second = current[1]
+        val merged = first.copy(
+            label = "${first.label}+${second.label}",
+            boundName = first.boundName ?: second.boundName,
+            matchedName = first.matchedName ?: second.matchedName,
+            matchConfidence = maxOf(first.matchConfidence ?: 0f, second.matchConfidence ?: 0f),
+            hasConflict = false,
         )
         _clusters.value = buildList {
             add(merged)

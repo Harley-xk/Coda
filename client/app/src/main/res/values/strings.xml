@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">会议纪要</string>
+    <string name="common_cancel">取消</string>
 
     <string name="home_title">会议</string>
     <string name="home_start_recording">开始录音</string>
@@ -18,13 +19,17 @@
     <string name="processing_hint">正在用整场音频重新聚类，结果将覆盖会中临时标签</string>
 
     <string name="speakers_title">确认说话人</string>
-    <string name="speakers_hint">会中标签仅为临时结果。请试听采样后绑定姓名；合并前必须试听两簇各 5 秒采样。</string>
+    <string name="speakers_hint">已按声纹库预填姓名：确认无误可直接整体确认，只需纠正识别错误的人。</string>
     <string name="speakers_listen">试听 5 秒</string>
-    <string name="speakers_bind">绑定姓名</string>
+    <string name="speakers_bind">修改姓名</string>
     <string name="speakers_unbound">未绑定</string>
+    <string name="speakers_pending">待确认</string>
+    <string name="speakers_from_voiceprint">声纹库匹配</string>
+    <string name="speakers_conflict">两簇疑似同一人，请合并或修改其一</string>
+    <string name="speakers_pending_notice">还有 %1$d 位发言人待确认，将使用默认标签</string>
     <string name="speakers_merge">合并</string>
     <string name="speakers_split">拆分</string>
-    <string name="speakers_confirm">确认说话人</string>
+    <string name="speakers_confirm">确认并生成纪要</string>
     <string name="speakers_listen_toast">正在播放该说话人 5 秒采样（原型演示）</string>
     <string name="speakers_merge_toast">合并前请试听两簇采样；已记录合并（原型演示）</string>
     <string name="speakers_split_toast">拆分已记录，可事后补拆（原型演示）</string>
@@ -39,9 +44,24 @@
     <string name="settings_title">设置</string>
     <string name="settings_voiceprint_title">声纹库</string>
     <string name="settings_voiceprint_desc">默认关闭。开启前需单独告知并取得同意；声纹向量加密存储，可随时彻底删除。</string>
-    <string name="settings_voiceprint_confirm">开启声纹库后，会中标签可在跨会议时自动匹配。仅用于本人账号，可随时关闭并删除。</string>
+    <string name="settings_voiceprint_status">已开启声纹库</string>
+    <string name="settings_voiceprint_count">已保存 3 位说话人（原型演示）</string>
+    <string name="settings_voiceprint_export">导出声纹库</string>
+    <string name="settings_voiceprint_delete">彻底删除声纹数据</string>
+    <string name="settings_voiceprint_consent_title">开启声纹库</string>
+    <string name="settings_voiceprint_consent_desc">开启后，将按句提取声纹向量与少量音频样本，仅用于跨会议识别说话人。数据存储在本机并加密（密钥由系统 Keystore 托管），可随时导出、关闭或彻底删除；不用于模型训练，不对外共享。确认同意采集与使用吗？</string>
+    <string name="settings_voiceprint_consent_agree">同意并开启</string>
+    <string name="settings_voiceprint_disable_title">关闭声纹库</string>
+    <string name="settings_voiceprint_disable_desc">关闭后将停止跨会议匹配与新数据采集。已保存的声纹数据可由你选择是否一并删除。</string>
+    <string name="settings_voiceprint_disable_only">仅关闭</string>
+    <string name="settings_voiceprint_disable_delete">关闭并删除</string>
+    <string name="settings_voiceprint_delete_title">彻底删除声纹数据</string>
+    <string name="settings_voiceprint_delete_desc">将删除数据库中的声纹向量、样本文件与缓存，删除后不可恢复。</string>
+    <string name="settings_voiceprint_delete_confirm">删除</string>
     <string name="settings_voiceprint_enabled">已开启声纹库（原型演示）</string>
     <string name="settings_voiceprint_disabled">已关闭声纹库</string>
+    <string name="settings_voiceprint_export_toast">已模拟导出加密声纹备份（原型演示）</string>
+    <string name="settings_voiceprint_cleared_toast">已模拟彻底删除声纹数据（原型演示）</string>
     <string name="settings_llm_title">纪要模型</string>
     <string name="settings_retention_title">音频保留策略</string>
     <string name="settings_retention_desc">原始音频 7 天后自动清理，转写与纪要随本地数据保留。</string>

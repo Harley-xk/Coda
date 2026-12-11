@@ -28,8 +28,19 @@ data class SpeakerCluster(
     val label: String,
     val durationLabel: String,
     val sampleQuote: String,
+    /** 用户主动绑定或纠正后的姓名，优先于声纹预填 */
     val boundName: String? = null,
-)
+    /** 声纹库预填姓名：仅作草稿，整体确认后才写入绑定 */
+    val matchedName: String? = null,
+    /** 声纹匹配相似度（0–1），低于阈值时不预填 */
+    val matchConfidence: Float? = null,
+    /** 与其他簇匹配到同一姓名，需用户处理 */
+    val hasConflict: Boolean = false,
+) {
+    /** 页面展示名：用户修改优先，其次是声纹库预填，均为空即待确认 */
+    val displayName: String?
+        get() = boundName ?: matchedName
+}
 
 /** 纪要分区 */
 enum class SummarySection(val title: String) {
