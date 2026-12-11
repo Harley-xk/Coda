@@ -22,7 +22,8 @@ docs/交互原型/
   会后处理.html         整场重聚类与纪要生成步骤
   说话人确认.html        声纹预填 / 待确认 / 冲突 / 整体确认
   会议纪要.html         议题 / 决议 / 待办 + 原文引用
-  设置.html             声纹开关与同意流程、模型、保留策略
+  设置.html             声纹开关与同意流程、可配置项
+  声纹库管理.html        声纹记录查看、试听、重命名、删除、导出
   资源/
     tokens.css         设计 token（与 Compose theme 一一对应）
     app.css            共享组件样式
@@ -144,7 +145,13 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | `.conflict-note` | `Surface` 8dp 圆角 + `errorContainer` | 同名冲突提示 |
 | `.settings-group-title` | `Text`（`labelSmall`） | 20dp 上间距分组 |
 | `.export-bar` | 底部 `Row`（主按钮 + 次按钮） | 吸底导出 |
-| `.settings-row` | `Row` | 标题 `weight(1f)` + 控件 |
+| `.settings-row` | `Row` | 标题 `weight(1f)` + 当前值 + chevron |
+| `.text-field` 姓名输入 | `OutlinedTextField` | 支持自由输入，候选仅填充 |
+| `.mem-chip` 候选 | `FilterChip` / `AssistChip` | 点击填入输入框 |
+| `.merge-pick` 合并选择 | 单选列表（`RadioButton` 或选中态 `Surface`） | 排除当前簇，选择后更新采样区 |
+| `.pick-option` 设置选择 | `AlertDialog` + 单选列表 | 选中项打勾 |
+| `.vp-item` 声纹库记录 | `LazyColumn` 的 `item` | 声纹环头像 + 样本信息 + 行内操作 |
+| `.empty-state` | 空态 `Column` | 声纹库为空提示 |
 
 ## 6. 录音页光效实现边界
 
@@ -169,9 +176,10 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | 首页 | 会议列表；空态（实现时补） | 启动 |
 | 录音 | 录音中：计时递增、波形、字幕逐条 | 进入页面 |
 | 会后处理 | 步骤 active / done → 自动跳转 | 完成录音 |
-| 说话人确认 | 高置信预填；同名冲突；待确认；试听 5 秒进度；合并双采样确认；改名；整体确认；待确认提示 | 匹配结果 / 用户操作 |
+| 说话人确认 | 高置信预填；同名冲突；待确认；试听 5 秒进度；**绑定声纹（自由输入姓名）**；修改姓名；**合并任意簇（单选并入对象）**；合并双采样确认；整体确认；待确认提示 | 匹配结果 / 用户操作 |
 | 会议纪要 | 议题 / 决议 / 待办；导出提示 | 整体确认后 |
-| 设置 | 声纹关闭；同意中；已开启（管理区）；关闭二选一；彻底删除确认 | 开关与按钮 |
+| 设置 | 声纹关闭；同意中；已开启（管理区 + 管理入口）；关闭二选一；彻底删除确认；模型 / 导出格式 / 保留时长 / 外观选择 | 开关与选择行 |
+| 声纹库管理 | 记录列表；试听；重命名；删除单条确认；全部删除确认；空态 | 进入页面 / 行内操作 |
 
 状态数据由 ViewModel 持有，页面只渲染；禁止把业务状态留在 Composable 内（与 [code-style.md](../../rules/code-style.md) 第 5 节一致）。
 

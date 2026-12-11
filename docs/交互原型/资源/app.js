@@ -1,7 +1,6 @@
 /*
  * Coda 交互原型共享脚本
- * 仅实现原型状态演示；层级与状态模型与 Compose 单向数据流一致：
- * 交互事件 → 状态变更 → 视图更新。
+ * 仅实现原型状态演示；交互事件 → 状态变更 → 视图更新，与 Compose 单向数据流一致。
  */
 
 const ICONS = {
@@ -11,6 +10,7 @@ const ICONS = {
   play: '<path d="M8 5v14l11-7z"/>',
   check: '<path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>',
   close: '<path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>',
+  chevron: '<path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>',
   download: '<path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>',
   delete: '<path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>',
   dot: '<circle cx="12" cy="12" r="4"/>',
@@ -69,22 +69,6 @@ function bindToasts() {
   });
 }
 
-/* 试听 5 秒：按钮进入播放态并展示进度条（对应 Compose 的播放进度） */
-function bindListen() {
-  document.querySelectorAll('[data-listen]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.classList.contains('playing')) return;
-      const original = btn.textContent;
-      btn.textContent = '播放中…';
-      btn.classList.add('playing');
-      setTimeout(() => {
-        btn.textContent = original;
-        btn.classList.remove('playing');
-      }, 5000);
-    });
-  });
-}
-
 let toastTimer;
 function toast(message) {
   const bar = document.querySelector('.snackbar');
@@ -95,12 +79,28 @@ function toast(message) {
   toastTimer = setTimeout(() => bar.classList.remove('show'), 2200);
 }
 
+/* 试听 5 秒：事件委托，兼容动态生成的采样块 */
+function bindListen() {
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-listen]');
+    if (!btn || btn.classList.contains('playing')) return;
+    const original = btn.textContent;
+    btn.textContent = '播放中…';
+    btn.classList.add('playing');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('playing');
+    }, 5000);
+  });
+}
+
 function initPage() {
   const page = document.body.dataset.page;
   if (page === 'recording') initRecording();
   if (page === 'processing') initProcessing();
   if (page === 'speakers') initSpeakers();
   if (page === 'settings') initSettings();
+  if (page === 'voiceprints') initVoiceprints();
 }
 
 /* ---------- 录音 ---------- */
@@ -117,17 +117,17 @@ function initRecording() {
   const wave = document.getElementById('wave');
   if (wave) {
     const bars = [];
-    for (let i = 0; i < 28; i += 1) {
+    for (let i = 0; i < 32; i += 1) {
       const bar = document.createElement('span');
-      bar.style.height = `${6 + Math.random() * 26}px`;
+      bar.style.height = `${6 + Math.random() * 40}px`;
       wave.appendChild(bar);
       bars.push(bar);
     }
     setInterval(() => {
       bars.forEach((bar) => {
-        if (Math.random() > 0.25) bar.style.height = `${6 + Math.random() * 30}px`;
+        if (Math.random() > 0.25) bar.style.height = `${6 + Math.random() * 42}px`;
       });
-    }, 220);
+    }, 240);
   }
 
   const lines = document.querySelectorAll('.tline');
@@ -171,61 +171,264 @@ function initProcessing() {
 }
 
 /* ---------- 说话人确认 ---------- */
-let renameTarget = null;
+let nameTarget = null;
+let nameMode = 'modify';
+let mergeBase = null;
+let mergePick = null;
 
 function initSpeakers() {
-  document.querySelectorAll('[data-rename]').forEach((button) => {
-    button.addEventListener('click', () => {
-      renameTarget = document.getElementById(button.dataset.rename);
-      openDialog('rename-dialog');
+  document.querySelectorAll('[data-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      nameTarget = document.getElementById(btn.dataset.edit);
+      nameMode = btn.dataset.mode === 'bind' ? 'bind' : 'modify';
+      const titleEl = document.getElementById('name-dialog-title');
+      const hintEl = document.getElementById('name-dialog-hint');
+      const input = document.getElementById('name-input');
+      titleEl.textContent = nameMode === 'bind' ? '绑定声纹' : '修改姓名';
+      hintEl.textContent = nameMode === 'bind'
+        ? '输入姓名后，本场纪要使用该名字。声纹库已开启，确认后会为该说话人创建声纹库记录。'
+        : '输入或选择姓名。声纹库已开启，确认后会把该说话人的声纹样本更新到本机加密声纹库。';
+      const current = nameTarget.querySelector('.speaker-name h2');
+      input.value = current.textContent.trim() === '待确认' ? '' : current.textContent.trim();
+      openDialog('name-dialog');
+      setTimeout(() => input.focus(), 60);
     });
   });
-  document.querySelectorAll('.rename-option').forEach((option) => {
-    option.addEventListener('click', () => {
-      if (!renameTarget) return;
-      const nameEl = renameTarget.querySelector('.speaker-name h2');
-      nameEl.textContent = option.dataset.name;
-      nameEl.classList.remove('pending');
-      closeDialog('rename-dialog');
-      toast(`已改为「${option.dataset.name}」`);
+
+  document.querySelectorAll('[data-fill]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      document.getElementById('name-input').value = chip.dataset.fill;
     });
+  });
+
+  document.getElementById('name-confirm')?.addEventListener('click', () => {
+    if (!nameTarget) return;
+    const value = document.getElementById('name-input').value.trim();
+    if (!value) {
+      toast('请输入姓名');
+      return;
+    }
+    const nameEl = nameTarget.querySelector('.speaker-name h2');
+    nameEl.textContent = value;
+    nameEl.classList.remove('pending');
+    const nameRow = nameTarget.querySelector('.speaker-name');
+    let badge = nameRow.querySelector('.badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'badge';
+      nameRow.appendChild(badge);
+    }
+    badge.textContent = nameMode === 'bind' ? '已绑定声纹' : '已更新声纹';
+    closeDialog('name-dialog');
+    toast(nameMode === 'bind' ? '已绑定并创建声纹记录（原型演示）' : '姓名与声纹库已更新（原型演示）');
+  });
+
+  document.querySelectorAll('[data-merge]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mergeBase = document.getElementById(btn.dataset.merge);
+      mergePick = null;
+      renderMerge();
+      openDialog('merge-dialog');
+    });
+  });
+
+  document.getElementById('merge-confirm')?.addEventListener('click', () => {
+    if (!mergeBase || !mergePick) {
+      toast('请选择要合并的说话人');
+      return;
+    }
+    const baseName = mergeBase.querySelector('.speaker-name h2').textContent.trim();
+    const pickName = mergePick.querySelector('.speaker-name h2').textContent.trim();
+    mergePick.remove();
+    closeDialog('merge-dialog');
+    toast(`已将「${pickName}」并入「${baseName}」（原型演示）`);
   });
 }
 
+function cardInfo(card) {
+  return {
+    name: card.querySelector('.speaker-name h2').textContent.trim(),
+    sub: card.querySelector('.speaker-sub').textContent.trim(),
+  };
+}
+
+function sampleHtml(card) {
+  const info = cardInfo(card);
+  const parts = info.sub.split(' · ');
+  return `
+    <div class="merge-sample">
+      <div class="voice-avatar">
+        <span class="vr vr1"></span><span class="vr vr2"></span><span class="vr vr3"></span>
+        <b>${info.name.slice(0, 1)}</b>
+      </div>
+      <div class="ms-body">
+        <div class="ms-title">${info.name}</div>
+        <div class="ms-meta">${parts.slice(0, 2).join(' · ')}</div>
+        <button class="btn btn--text listen-btn" data-listen style="width:auto;padding:0;height:32px">试听 5 秒</button>
+      </div>
+    </div>`;
+}
+
+function renderMerge() {
+  const baseBox = document.getElementById('merge-base');
+  const targetBox = document.getElementById('merge-target');
+  const picksBox = document.getElementById('merge-picks');
+  if (!baseBox || !picksBox || !targetBox) return;
+
+  baseBox.innerHTML = sampleHtml(mergeBase);
+  picksBox.innerHTML = '';
+  targetBox.innerHTML = '';
+
+  const others = [...document.querySelectorAll('.speaker-card')].filter((card) => card !== mergeBase);
+  others.forEach((card) => {
+    const info = cardInfo(card);
+    const button = document.createElement('button');
+    button.className = 'merge-pick';
+    button.innerHTML = `<span class="mp-name">${info.name}</span><span class="mp-meta">${info.sub}</span>`;
+    button.addEventListener('click', () => {
+      mergePick = card;
+      picksBox.querySelectorAll('.merge-pick').forEach((item) => item.classList.toggle('selected', item === button));
+      targetBox.innerHTML = sampleHtml(card);
+    });
+    picksBox.appendChild(button);
+  });
+
+  const first = picksBox.querySelector('.merge-pick');
+  if (first) {
+    first.click();
+  } else {
+    targetBox.innerHTML = '<p class="body-small muted" style="margin:8px 0 0">没有其他可合并的说话人</p>';
+  }
+}
+
 /* ---------- 设置 ---------- */
+const PICKERS = {
+  model: { title: '纪要模型', valueId: 'model-value', options: ['DeepSeek', '豆包', '通义'] },
+  exportFormat: { title: '默认导出格式', valueId: 'export-value', options: ['Word', 'Markdown'] },
+  retention: { title: '音频保留时长', valueId: 'retention-value', options: ['3 天', '7 天', '14 天'] },
+  appearance: { title: '外观', valueId: 'appearance-value', options: ['跟随系统', '浅色', '深色'] },
+};
+
 function initSettings() {
   const switchEl = document.getElementById('voiceprint-switch');
   const panel = document.getElementById('voiceprint-panel');
-  if (!switchEl || !panel) return;
+  if (switchEl && panel) {
+    switchEl.addEventListener('click', () => {
+      const enabled = switchEl.getAttribute('aria-checked') === 'true';
+      openDialog(enabled ? 'disable-dialog' : 'consent-dialog');
+    });
 
-  switchEl.addEventListener('click', () => {
-    const enabled = switchEl.getAttribute('aria-checked') === 'true';
-    openDialog(enabled ? 'disable-dialog' : 'consent-dialog');
+    document.getElementById('consent-agree')?.addEventListener('click', () => {
+      switchEl.setAttribute('aria-checked', 'true');
+      panel.style.display = 'block';
+      closeDialog('consent-dialog');
+      toast('已开启声纹库（原型演示）');
+    });
+
+    document.getElementById('disable-only')?.addEventListener('click', () => {
+      switchEl.setAttribute('aria-checked', 'false');
+      panel.style.display = 'none';
+      closeDialog('disable-dialog');
+      toast('已关闭声纹库');
+    });
+
+    document.getElementById('disable-delete')?.addEventListener('click', () => {
+      switchEl.setAttribute('aria-checked', 'false');
+      panel.style.display = 'none';
+      closeDialog('disable-dialog');
+      toast('已关闭并模拟删除声纹数据');
+    });
+
+    document.getElementById('delete-confirm')?.addEventListener('click', () => {
+      closeDialog('delete-dialog');
+      toast('已模拟彻底删除声纹数据');
+    });
+  }
+
+  document.querySelectorAll('[data-pick]').forEach((row) => {
+    row.addEventListener('click', () => openPicker(row.dataset.pick));
+  });
+}
+
+function openPicker(key) {
+  const config = PICKERS[key];
+  if (!config) return;
+  const valueEl = document.getElementById(config.valueId);
+  const current = valueEl ? valueEl.textContent.trim() : '';
+  document.getElementById('pick-title').textContent = config.title;
+  const list = document.getElementById('pick-list');
+  list.innerHTML = '';
+  config.options.forEach((option) => {
+    const button = document.createElement('button');
+    button.className = 'pick-option' + (option === current ? ' selected' : '');
+    button.innerHTML = `<span>${option}</span><span class="pick-check" data-icon="check"></span>`;
+    button.addEventListener('click', () => {
+      if (valueEl) valueEl.textContent = option;
+      closeDialog('pick-dialog');
+      toast(`已设置${config.title}：${option}`);
+    });
+    list.appendChild(button);
+  });
+  injectIcons();
+  openDialog('pick-dialog');
+}
+
+/* ---------- 声纹库管理 ---------- */
+function initVoiceprints() {
+  let renameTarget = null;
+  let deleteTarget = null;
+
+  document.querySelectorAll('[data-vp-rename]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      renameTarget = document.getElementById(btn.dataset.vpRename);
+      const input = document.getElementById('vp-name-input');
+      input.value = renameTarget.querySelector('.vp-name').textContent.trim();
+      openDialog('vp-rename-dialog');
+      setTimeout(() => input.focus(), 60);
+    });
   });
 
-  document.getElementById('consent-agree')?.addEventListener('click', () => {
-    switchEl.setAttribute('aria-checked', 'true');
-    panel.style.display = 'block';
-    closeDialog('consent-dialog');
-    toast('已开启声纹库（原型演示）');
+  document.getElementById('vp-rename-confirm')?.addEventListener('click', () => {
+    if (!renameTarget) return;
+    const value = document.getElementById('vp-name-input').value.trim();
+    if (!value) {
+      toast('请输入姓名');
+      return;
+    }
+    renameTarget.querySelector('.vp-name').textContent = value;
+    closeDialog('vp-rename-dialog');
+    toast('已更新声纹库姓名（原型演示）');
   });
 
-  document.getElementById('disable-only')?.addEventListener('click', () => {
-    switchEl.setAttribute('aria-checked', 'false');
-    panel.style.display = 'none';
-    closeDialog('disable-dialog');
-    toast('已关闭声纹库');
+  document.querySelectorAll('[data-vp-delete]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      deleteTarget = document.getElementById(btn.dataset.vpDelete);
+      openDialog('vp-delete-dialog');
+    });
   });
 
-  document.getElementById('disable-delete')?.addEventListener('click', () => {
-    switchEl.setAttribute('aria-checked', 'false');
-    panel.style.display = 'none';
-    closeDialog('disable-dialog');
-    toast('已关闭并模拟删除声纹数据');
+  document.getElementById('vp-delete-confirm')?.addEventListener('click', () => {
+    if (deleteTarget) {
+      deleteTarget.remove();
+      deleteTarget = null;
+      updateVpSummary();
+    }
+    closeDialog('vp-delete-dialog');
+    toast('已删除该说话人的声纹记录（原型演示）');
   });
 
-  document.getElementById('delete-confirm')?.addEventListener('click', () => {
-    closeDialog('delete-dialog');
-    toast('已模拟彻底删除声纹数据');
+  document.getElementById('vp-clear-confirm')?.addEventListener('click', () => {
+    document.querySelectorAll('.vp-item').forEach((item) => item.remove());
+    updateVpSummary();
+    closeDialog('vp-clear-dialog');
+    toast('已彻底删除全部声纹数据（原型演示）');
   });
+}
+
+function updateVpSummary() {
+  const items = document.querySelectorAll('.vp-item');
+  const empty = document.getElementById('vp-empty');
+  const count = document.getElementById('vp-count');
+  if (empty) empty.style.display = items.length ? 'none' : 'block';
+  if (count) count.textContent = `${items.length} 位说话人`;
 }
