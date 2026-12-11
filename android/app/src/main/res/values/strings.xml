@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">会议纪要</string>
+    <string name="scaffold_placeholder">正式实现待开始。交互原型见 docs/交互原型/。</string>
+</resources>
