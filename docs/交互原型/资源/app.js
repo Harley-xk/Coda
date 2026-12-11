@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   markActiveNav();
   bindDialogs();
   bindToasts();
+  bindListen();
   initPage();
 });
 
@@ -65,6 +66,22 @@ function closeDialog(id) {
 function bindToasts() {
   document.querySelectorAll('[data-toast]').forEach((el) => {
     el.addEventListener('click', () => toast(el.dataset.toast));
+  });
+}
+
+/* 试听 5 秒：按钮进入播放态并展示进度条（对应 Compose 的播放进度） */
+function bindListen() {
+  document.querySelectorAll('[data-listen]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('playing')) return;
+      const original = btn.textContent;
+      btn.textContent = '播放中…';
+      btn.classList.add('playing');
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove('playing');
+      }, 5000);
+    });
   });
 }
 
@@ -113,12 +130,19 @@ function initRecording() {
     }, 220);
   }
 
-  const lines = document.querySelectorAll('.transcript-line');
-  lines.forEach((line) => { line.style.display = 'none'; });
+  const lines = document.querySelectorAll('.tline');
+  const transcript = document.getElementById('transcript');
+  lines.forEach((line) => {
+    line.style.display = 'none';
+    line.classList.remove('current');
+  });
   let index = 0;
   const interval = setInterval(() => {
     if (index < lines.length) {
-      lines[index].style.display = 'flex';
+      lines.forEach((line) => line.classList.remove('current'));
+      lines[index].style.display = 'grid';
+      lines[index].classList.add('current');
+      if (transcript) transcript.scrollTop = transcript.scrollHeight;
       index += 1;
     } else {
       clearInterval(interval);
@@ -128,7 +152,7 @@ function initRecording() {
 
 /* ---------- 会后处理 ---------- */
 function initProcessing() {
-  const steps = document.querySelectorAll('.step');
+  const steps = document.querySelectorAll('.pstep');
   let index = 0;
   const tick = () => {
     if (index > 0) steps[index - 1].classList.remove('active');
@@ -136,7 +160,7 @@ function initProcessing() {
       if (index > 0) steps[index - 1].classList.add('done');
       steps[index].classList.add('active');
       index += 1;
-      setTimeout(tick, 900);
+      setTimeout(tick, 1000);
     } else {
       steps[steps.length - 1].classList.remove('active');
       steps[steps.length - 1].classList.add('done');

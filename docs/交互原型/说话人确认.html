@@ -34,66 +34,90 @@
         </header>
 
         <main class="content">
-          <p class="body-small muted" style="margin:4px 0 14px">
+          <p class="body-small muted" style="margin:2px 0 14px">
             已按声纹库预填姓名：确认无误可直接整体确认，只需纠正识别错误的人。
           </p>
 
           <div class="card speaker-card" id="card-a">
             <div class="speaker-head">
-              <div class="avatar">A</div>
-              <div style="flex:1;min-width:0">
+              <div class="voice-avatar">
+                <span class="vr vr1"></span><span class="vr vr2"></span><span class="vr vr3"></span>
+                <b>A</b>
+              </div>
+              <div class="speaker-body">
                 <div class="speaker-name">
                   <h2>张三</h2>
                   <span class="badge">声纹库匹配</span>
                 </div>
-                <div class="speaker-sub">说话人 A · 18:42</div>
+                <div class="speaker-sub">说话人 A · 18:42 · 32 句</div>
+                <div class="speaker-wave">
+                  <div class="wave-mini">
+                    <i style="height:4px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:7px"></i><i style="height:11px"></i><i style="height:5px"></i><i style="height:13px"></i><i style="height:8px"></i><i style="height:4px"></i><i style="height:10px"></i><i style="height:6px"></i><i style="height:12px"></i><i style="height:5px"></i>
+                  </div>
+                </div>
               </div>
-              <button class="btn btn--text" data-toast="正在播放该说话人 5 秒采样（原型演示）">试听 5 秒</button>
             </div>
             <p class="speaker-quote">“今天主要过一下移动端方案的三个问题。”</p>
             <div class="speaker-actions">
+              <button class="btn btn--text listen-btn" data-listen>试听 5 秒</button>
               <button class="btn btn--text" data-rename="card-a">修改姓名</button>
-              <button class="btn btn--text" data-toast="合并前请试听两簇采样（原型演示）">合并</button>
+              <button class="btn btn--text" data-open="merge-dialog">合并</button>
               <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
             </div>
           </div>
 
           <div class="card speaker-card" id="card-b">
             <div class="speaker-head">
-              <div class="avatar">B</div>
-              <div style="flex:1;min-width:0">
+              <div class="voice-avatar">
+                <span class="vr vr1"></span><span class="vr vr2"></span><span class="vr vr3"></span>
+                <b>B</b>
+              </div>
+              <div class="speaker-body">
                 <div class="speaker-name">
                   <h2>张三</h2>
                   <span class="badge">声纹库匹配</span>
                 </div>
-                <div class="speaker-sub">说话人 B · 12:05</div>
+                <div class="speaker-sub">说话人 B · 12:05 · 21 句</div>
+                <div class="speaker-wave">
+                  <div class="wave-mini">
+                    <i style="height:6px"></i><i style="height:3px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:14px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:5px"></i><i style="height:8px"></i>
+                  </div>
+                </div>
               </div>
-              <button class="btn btn--text" data-toast="正在播放该说话人 5 秒采样（原型演示）">试听 5 秒</button>
             </div>
             <p class="conflict-note">两簇疑似同一人，请合并或修改其一</p>
             <p class="speaker-quote">“我建议 M0 先跑两小时连续录音，看看功耗发热。”</p>
             <div class="speaker-actions">
+              <button class="btn btn--text listen-btn" data-listen>试听 5 秒</button>
               <button class="btn btn--text" data-rename="card-b">修改姓名</button>
-              <button class="btn btn--text" data-toast="合并前请试听两簇采样（原型演示）">合并</button>
+              <button class="btn btn--text" data-open="merge-dialog">合并</button>
               <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
             </div>
           </div>
 
           <div class="card speaker-card" id="card-c">
             <div class="speaker-head">
-              <div class="avatar">C</div>
-              <div style="flex:1;min-width:0">
+              <div class="voice-avatar">
+                <span class="vr vr1"></span><span class="vr vr2"></span><span class="vr vr3"></span>
+                <b>C</b>
+              </div>
+              <div class="speaker-body">
                 <div class="speaker-name">
                   <h2 class="pending">待确认</h2>
                 </div>
-                <div class="speaker-sub">说话人 C · 09:30</div>
+                <div class="speaker-sub">说话人 C · 09:30 · 14 句</div>
+                <div class="speaker-wave">
+                  <div class="wave-mini">
+                    <i style="height:5px"></i><i style="height:10px"></i><i style="height:4px"></i><i style="height:8px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:4px"></i><i style="height:7px"></i><i style="height:11px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:6px"></i>
+                  </div>
+                </div>
               </div>
-              <button class="btn btn--text" data-toast="正在播放该说话人 5 秒采样（原型演示）">试听 5 秒</button>
             </div>
             <p class="speaker-quote">“导出先做 Word，飞书集成放到 V1。”</p>
             <div class="speaker-actions">
+              <button class="btn btn--text listen-btn" data-listen>试听 5 秒</button>
               <button class="btn btn--text" data-rename="card-c">修改姓名</button>
-              <button class="btn btn--text" data-toast="合并前请试听两簇采样（原型演示）">合并</button>
+              <button class="btn btn--text" data-open="merge-dialog">合并</button>
               <button class="btn btn--text" data-toast="拆分已记录，可事后补拆（原型演示）">拆分</button>
             </div>
           </div>
@@ -106,15 +130,62 @@
         </footer>
       </div>
 
+      <!-- 修改姓名 -->
       <div class="dialog-scrim" id="rename-dialog">
         <div class="dialog">
           <h2>修改姓名</h2>
           <p>选择该说话人的姓名，或清除当前绑定。</p>
-          <div class="dialog-actions" style="flex-direction:column;align-items:stretch;gap:0;margin-top:12px">
-            <button class="btn btn--text rename-option" data-name="张三" style="justify-content:flex-start">张三</button>
-            <button class="btn btn--text rename-option" data-name="李四" style="justify-content:flex-start">李四</button>
-            <button class="btn btn--text rename-option" data-name="王五" style="justify-content:flex-start">王五</button>
-            <button class="btn btn--text text-danger" data-close style="justify-content:flex-start">取消</button>
+          <div style="margin-top:12px">
+            <button class="rename-opt rename-option" data-name="张三">张三</button>
+            <button class="rename-opt rename-option" data-name="李四">李四</button>
+            <button class="rename-opt rename-option" data-name="王五">王五</button>
+            <button class="rename-opt" data-close style="color:var(--on-surface-variant)">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 合并前试听确认（红线） -->
+      <div class="dialog-scrim" id="merge-dialog">
+        <div class="dialog">
+          <h2>合并说话人</h2>
+          <p>合并前请试听两簇各 5 秒采样，确认确实是同一人。误合并不可接受。</p>
+          <div style="margin-top:6px">
+            <div class="merge-sample">
+              <div class="voice-avatar">
+                <span class="vr vr1"></span><span class="vr vr2"></span><span class="vr vr3"></span>
+                <b>A</b>
+              </div>
+              <div class="ms-body">
+                <div class="ms-title">说话人 A · 张三</div>
+                <div class="ms-meta">18:42 · 32 句</div>
+                <div class="speaker-wave">
+                  <div class="wave-mini">
+                    <i style="height:4px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:7px"></i><i style="height:11px"></i><i style="height:5px"></i><i style="height:13px"></i><i style="height:8px"></i><i style="height:4px"></i><i style="height:10px"></i><i style="height:6px"></i><i style="height:12px"></i><i style="height:5px"></i>
+                  </div>
+                </div>
+                <button class="btn btn--text listen-btn" data-listen style="width:auto;padding:0;height:32px">试听 5 秒</button>
+              </div>
+            </div>
+            <div class="merge-sample">
+              <div class="voice-avatar">
+                <span class="vr vr1"></span><span class="vr vr2"></span><span class="vr vr3"></span>
+                <b>B</b>
+              </div>
+              <div class="ms-body">
+                <div class="ms-title">说话人 B · 张三</div>
+                <div class="ms-meta">12:05 · 21 句</div>
+                <div class="speaker-wave">
+                  <div class="wave-mini">
+                    <i style="height:6px"></i><i style="height:3px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:14px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:5px"></i><i style="height:8px"></i>
+                  </div>
+                </div>
+                <button class="btn btn--text listen-btn" data-listen style="width:auto;padding:0;height:32px">试听 5 秒</button>
+              </div>
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button class="btn btn--text" data-close>取消</button>
+            <button class="btn btn--text" data-close data-toast="已合并 A 与 B（原型演示）">确认合并</button>
           </div>
         </div>
       </div>
@@ -123,26 +194,20 @@
     </div>
 
     <aside class="notes">
-      <h2>说话人确认</h2>
-      <h3>状态</h3>
+      <h2>说话人确认（方向 A · 声纹环）</h2>
+      <h3>视觉执行</h3>
       <ul>
-        <li>A：高置信匹配，预填「张三」+ 来源标签</li>
-        <li>B：与 A 同名，触发冲突提示（演示）</li>
-        <li>C：无匹配，显示「待确认」</li>
-        <li>底部提示待确认数量，不阻塞整体确认</li>
-        <li>点「修改姓名」→ 选择项写回当前卡片</li>
+        <li>头像改为三层声纹环 + 衬线字母，声纹可视化</li>
+        <li>每簇带波形缩略与句数，信息像声纹档案</li>
+        <li>试听按钮播放 5 秒进度条</li>
+        <li>合并弹出双采样确认（红线：必须人耳确认）</li>
+        <li>预填 / 冲突 / 待确认三种状态并存</li>
       </ul>
       <h3>Compose 映射</h3>
       <ul>
-        <li>卡片：<code>Card</code>；三种姓名状态用 <code>when</code> 分支</li>
-        <li>来源标签：<code>Surface(shape = 8dp)</code> + <code>labelSmall</code></li>
-        <li>整体确认：底部 <code>Button</code>，待确认提示在上方</li>
-        <li>操作弹层：<code>AlertDialog</code> / <code>DropdownMenu</code></li>
-      </ul>
-      <h3>红线</h3>
-      <ul>
-        <li>预填只是草稿，整体确认才写绑定</li>
-        <li>合并前必须试听两簇各 5 秒采样</li>
+        <li>声纹环：<code>Box</code> + 3 层 1dp <code>border</code> 圆环 + 径向渐变底</li>
+        <li>试听进度：<code>LinearProgressIndicator</code> 或自绘 2dp 进度条</li>
+        <li>合并确认：<code>AlertDialog</code>，确认按钮保持可用但不自动合并</li>
       </ul>
     </aside>
   </div>

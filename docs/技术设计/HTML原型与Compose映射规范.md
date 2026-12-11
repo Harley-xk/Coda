@@ -7,8 +7,9 @@
 ## 1. 目的与约束
 
 1. HTML 原型不是视觉示意稿，而是**实现基准**：页面结构、尺寸、颜色、字体、状态流转均以原型为准；
-2. 原型只使用 Compose Material 3 能表达的结构与效果，禁止引入 Compose 无法还原的 CSS 能力（模糊、复杂网格、非 Material 组件、自定义滚动条等）；
-3. 实现偏离原型时，先改原型与本规范，再改代码（与「文档先行」一致）。
+2. 视觉执行遵循 [direction-approved.md](../UI设计/探索/direction-approved.md) 的「方向 A 纸面 + 录音页 B 光效」：全局纸面、墨字、信号青绿；首页为会议时间线；录音页暗场；纪要按文档排印。**页面不得退化为 M3 默认卡片 + 默认组件的模板观感**；
+3. 原型只使用 Compose Material 3 能表达的结构与效果，禁止引入 Compose 无法还原的 CSS 能力（模糊、复杂网格、非 Material 组件、自定义滚动条等）；
+4. 实现偏离原型时，先改原型与本规范，再改代码（与「文档先行」一致）。
 
 ## 2. 原型构成
 
@@ -97,6 +98,8 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 
 中文正文使用系统字体（`FontFamily.Default`），不内置字体；中文不使用斜体。
 
+**衬线仅用于标题与引用**（方向 A 的文档气质）：`.date-title`、`.doc-title`、`.lead`、`.rec-title h2`、`.last-note .ln-text`、`.voice-avatar b` 使用 `FontFamily.Serif`；正文、按钮、标签一律系统无衬线字体。
+
 ### 4.3 形状、间距、动效
 
 | 原型 | Compose |
@@ -127,12 +130,20 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | `.dialog` / `.dialog-scrim` | `AlertDialog` | 标题、正文、确认 / 驳回按钮 |
 | `.snackbar` | `SnackbarHost` + `SnackbarHostState` | 与页面同级显示 |
 | `.badge` | `Surface` + `Text` | 圆角 8dp、`labelSmall` |
-| `.meeting-item` | `LazyColumn` 的 `item` | 底部 1dp 分隔线 |
-| `.step` | `Row` + 圆形状态标记 | 完成后填充 `primary` |
-| `.timer-ring` | `Canvas` + `drawArc` | 2dp 底环 + 3dp 渐变弧 |
-| `.wave` | `Canvas` + `drawRoundRect` | 3dp 宽、圆角 2dp |
-| `.transcript-line` | `Row` + `Text` | 时间戳等宽 |
-| `.summary-section` | `LazyColumn` 分组 `item` | 章节色来自业务 token |
+| `.tl-row` 会议时间线 | `LazyColumn` + `Row`（40dp 时间列 / 1dp 轨道 / 内容） | 轨道节点为 7dp 圆点 + 2dp 主色环 |
+| `.avatar-stack` | `Row` + `Modifier.offset(x = (-8).dp)` | 头像 26dp + 2dp 背景色描边 |
+| `.wave-mini` | `Canvas` + `drawRoundRect` | 2dp 宽、圆角 2dp，静态数组 |
+| `.livewave` | `Canvas` + `drawRoundRect` + 动画 | 3dp 宽、渐变主色 |
+| `.voice-avatar` / `.ring` | `Box` + 3 层 1dp `border` 圆环 + `Brush.radialGradient` | 声纹可视化签名组件 |
+| `.listen-btn` 播放态 | `TextButton` + 2dp `LinearProgressIndicator` | 5 秒进度 |
+| `.merge-sample` | `Row` + 声纹环 + 波形 + 试听 | 合并前双采样（红线） |
+| `.pstep` | `Column` + 左侧 1dp 竖线 + 圆形节点 | active 微光 / `CircularProgressIndicator` |
+| `.ts-chip` | `Surface`（`CircleShape` + 1dp border）+ `Text` | 等宽时间戳 |
+| `.quote-block` | `Row` + 2dp 主色竖条 + 浅底 | 原文引用 |
+| `.doc-sec-head .stamp` | `Box` 18dp / 4dp 圆角 / 章节色 | 「议 / 决 / 办」印章 |
+| `.conflict-note` | `Surface` 8dp 圆角 + `errorContainer` | 同名冲突提示 |
+| `.settings-group-title` | `Text`（`labelSmall`） | 20dp 上间距分组 |
+| `.export-bar` | 底部 `Row`（主按钮 + 次按钮） | 吸底导出 |
 | `.settings-row` | `Row` | 标题 `weight(1f)` + 控件 |
 
 ## 6. 录音页光效实现边界
@@ -140,6 +151,8 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | 原型效果 | Compose 实现 | 说明 |
 | --- | --- | --- |
 | 两层径向极光 | `Box` + `Modifier.background(Brush.radialGradient(...))` 叠加 | 低透明度，不叠加模糊 |
+| 四层声纹环 | `Box` + 4 层 `border(1.dp, color.copy(alpha))` + `CircleShape` | 由内向外递增透明度 |
+| 中心微光 | `Box` + `Brush.radialGradient` 圆形渐变 | 透明度 ≤ 0.16 |
 | 计时环 | `Canvas.drawCircle` + `drawArc(useCenter = false)`，`Brush.sweepGradient` | 弧线两端 `StrokeCap.Round` |
 | 波形起伏 | `Canvas` 逐条 `drawRoundRect`，`animateFloatAsState` 驱动高度 | 节流到约 220ms 更新 |
 | 转录玻璃底 | `Surface(color = onSurface.copy(alpha = .04f))` + 1dp `border` | 不用背景模糊 |
@@ -156,7 +169,7 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | 首页 | 会议列表；空态（实现时补） | 启动 |
 | 录音 | 录音中：计时递增、波形、字幕逐条 | 进入页面 |
 | 会后处理 | 步骤 active / done → 自动跳转 | 完成录音 |
-| 说话人确认 | 高置信预填；同名冲突；待确认；改名；整体确认；待确认提示 | 匹配结果 / 用户操作 |
+| 说话人确认 | 高置信预填；同名冲突；待确认；试听 5 秒进度；合并双采样确认；改名；整体确认；待确认提示 | 匹配结果 / 用户操作 |
 | 会议纪要 | 议题 / 决议 / 待办；导出提示 | 整体确认后 |
 | 设置 | 声纹关闭；同意中；已开启（管理区）；关闭二选一；彻底删除确认 | 开关与按钮 |
 

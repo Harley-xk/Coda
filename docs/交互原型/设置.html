@@ -34,15 +34,17 @@
         </header>
 
         <main class="content">
+          <div class="settings-group-title">声纹与隐私</div>
+
           <div class="card settings-card">
             <div class="settings-row">
-              <h2 class="title-medium grow">声纹库</h2>
+              <h2 class="title-medium grow" style="font-family:var(--font-sans)">声纹库</h2>
               <div class="switch" id="voiceprint-switch" role="switch" aria-checked="false" tabindex="0"></div>
             </div>
             <p class="settings-hint">默认关闭。开启前需单独告知并取得同意；声纹向量加密存储，可随时彻底删除。</p>
 
             <div class="settings-sub" id="voiceprint-panel" style="display:none">
-              <p class="body-small" style="margin:0;color:var(--primary)">已开启声纹库</p>
+              <p class="body-small" style="margin:0;color:var(--primary);font-weight:600">已开启声纹库</p>
               <p class="body-small muted" style="margin:4px 0 0">已保存 3 位说话人（原型演示）</p>
               <div class="settings-actions">
                 <button class="btn btn--text" data-toast="已模拟导出加密声纹备份（原型演示）">导出声纹库</button>
@@ -52,26 +54,31 @@
           </div>
 
           <div class="card settings-card">
+            <h2 class="title-medium">录音告知</h2>
+            <p class="settings-hint">录制开始时播放提示音，录音期间界面常驻录制状态指示。</p>
+          </div>
+
+          <div class="settings-group-title">纪要生成</div>
+
+          <div class="card settings-card">
             <div class="settings-row">
               <h2 class="title-medium grow">纪要模型</h2>
               <span class="setting-value" data-toast="模型切换弹层（原型演示）">DeepSeek</span>
             </div>
+            <p class="settings-hint">仅转写文本发送至云端模型，音频与声纹不出手机。</p>
           </div>
+
+          <div class="settings-group-title">数据与留存</div>
 
           <div class="card settings-card">
             <h2 class="title-medium">音频保留策略</h2>
             <p class="settings-hint">原始音频 7 天后自动清理，转写与纪要随本地数据保留。</p>
           </div>
 
-          <div class="card settings-card">
-            <h2 class="title-medium">录音告知</h2>
-            <p class="settings-hint">录制开始时播放提示音，录音期间界面常驻录制状态指示。</p>
-          </div>
-
           <button class="btn btn--outlined btn--block" style="margin-top:12px"
                   data-toast="已模拟清除本地数据（原型演示）">清除本地数据</button>
 
-          <p class="body-small muted" style="margin:16px 0 0">版本 0.1.0-prototype</p>
+          <p class="body-small muted" style="margin:16px 0 8px">版本 0.1.0-prototype</p>
         </main>
       </div>
 
@@ -118,19 +125,18 @@
     </div>
 
     <aside class="notes">
-      <h2>设置</h2>
+      <h2>设置（方向 A · 分组）</h2>
       <h3>交互流程</h3>
       <ul>
         <li>开关默认关闭；拨开不直接生效，先弹独立同意</li>
         <li>同意后展示已保存人数与导出 / 彻底删除入口</li>
-        <li>关闭时二选一：仅关闭 / 关闭并删除</li>
-        <li>彻底删除需二次确认</li>
+        <li>关闭时二选一；彻底删除需二次确认</li>
       </ul>
       <h3>Compose 映射</h3>
       <ul>
+        <li>分组标题：<code>labelSmall</code> + 20dp 上间距</li>
         <li>开关：<code>Switch</code>，<code>onCheckedChange</code> 只打开对话框</li>
-        <li>对话框：<code>AlertDialog</code>，关闭流程两个确认按钮</li>
-        <li>状态提升到 ViewModel，设置页不持有业务状态</li>
+        <li>状态提升到 ViewModel，页面不持有业务状态</li>
       </ul>
     </aside>
   </div>
