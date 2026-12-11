@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 历史方案：[docs/产品方案/产品方案-V0.1.md](docs/产品方案/产品方案-V0.1.md)（架构、端形态与成本部分已被 V1.0 取代；产品定位、差异化原则与合规红线继续有效）
 - 架构决策：[docs/决策/ADR-001-端侧推理与无服务端架构.md](docs/决策/ADR-001-端侧推理与无服务端架构.md)
 - AI 工作规则：`rules/`（base.md 最高优先级，code-style.md 与 testing.md 已按 Kotlin / Android 路线重写）
-- 客户端：`client/`（Kotlin + Compose，Android 单端），当前为**假数据驱动的 UI 原型**：首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置
+- 客户端：`client/`（Kotlin + Compose，Android 单端），当前为**假数据驱动的 UI 原型**：首次启动引导 → 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置
 - 首期目标：团队自用，Android 单端单机版 MVP，4–6 周落地
 
 ### 构建与验证（原型阶段）
