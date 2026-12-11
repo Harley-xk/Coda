@@ -1,0 +1,101 @@
+/*
+ * Coda 交互原型设计 token
+ * 与 android/.../ui/theme 中的 Color / Type / Shape / Spacing / Motion 一一对应，
+ * 命名遵循 Material 3 color roles，页面不得直接使用十六进制颜色。
+ */
+
+:root {
+  /* ---- Material 3 color roles · light ---- */
+  --primary: #2F6B5E;
+  --on-primary: #FFFFFF;
+  --primary-container: #B7E4D6;
+  --on-primary-container: #00201A;
+  --secondary: #4B635C;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #CEE9E0;
+  --on-secondary-container: #07201A;
+  --background: #F6F8F5;
+  --on-background: #141C19;
+  --surface: #FFFFFF;
+  --on-surface: #141C19;
+  --surface-variant: #DBE5E0;
+  --on-surface-variant: #4F625B;
+  --surface-container-low: #F2F7F4;
+  --surface-container: #ECF2EF;
+  --surface-container-high: #E6EDE9;
+  --outline: #7D8F88;
+  --outline-variant: #DCE5E0;
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+
+  /* ---- business semantic roles · light ---- */
+  --recording: #C43F3F;
+  --recording-container: #FBE4E4;
+  --section-topic: #3D6FA8;
+  --section-topic-container: #E8F0F8;
+  --section-decision: #2F6B5E;
+  --section-decision-container: #E3F0EB;
+  --section-todo: #B26A00;
+  --section-todo-container: #FBF0DC;
+  --waveform: #2F6B5E;
+
+  /* ---- type ---- */
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-num: "Roboto Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* ---- shape ---- */
+  --radius-xs: 8px;
+  --radius-s: 12px;
+  --radius-m: 16px;
+  --radius-l: 20px;
+  --radius-xl: 28px;
+
+  /* ---- spacing ---- */
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 20px;
+  --space-xxl: 24px;
+  --space-xxxl: 32px;
+
+  /* ---- motion ---- */
+  --duration-standard: 220ms;
+  --duration-emphasized: 400ms;
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 录音页强制深色；其余页面跟随系统深色时由 .theme-dark 覆盖 */
+.screen--dark,
+.theme-dark {
+  --background: #0E1412;
+  --on-background: #E6EEE9;
+  --surface: #151C19;
+  --on-surface: #E6EEE9;
+  --surface-variant: #1C2521;
+  --on-surface-variant: #A9B8B2;
+  --surface-container-low: #111815;
+  --surface-container: #151C19;
+  --surface-container-high: #1C2521;
+  --outline: #7D8F88;
+  --outline-variant: #2B3733;
+  --primary: #6FBFA9;
+  --on-primary: #00201A;
+  --primary-container: #1F4A40;
+  --on-primary-container: #B7E4D6;
+  --secondary: #A9B8B2;
+  --on-secondary: #173029;
+  --secondary-container: #2B3A35;
+  --on-secondary-container: #CEE9E0;
+  --error: #FF6B6B;
+  --on-error: #3A0A0A;
+  --recording: #FF6B6B;
+  --recording-container: #3A1A1A;
+  --section-topic: #7FA8D8;
+  --section-topic-container: #1B2A3A;
+  --section-decision: #6FBFA9;
+  --section-decision-container: #173029;
+  --section-todo: #E0A24A;
+  --section-todo-container: #33260F;
+  --waveform: #6FBFA9;
+}

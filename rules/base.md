@@ -72,7 +72,7 @@
 
 任何代码改动（含 AI 生成）视为「完成」，必须同时满足：
 
-1. `client/` 下 `./gradlew check` 全部通过（Kotlin 编译 + 单元测试 + lint）；**原型阶段（ktlint / detekt / 单测尚未接入）以 `./gradlew assembleDebug` 构建通过为准**
+1. `android/` 下 `./gradlew check` 全部通过（Kotlin 编译 + 单元测试 + lint）；**原型阶段（ktlint / detekt / 单测尚未接入）以 `./gradlew assembleDebug` 构建通过为准**
 2. git 提交时 pre-commit 钩子（lefthook）对暂存文件的自动检查通过
 3. 实现偏离设计或涉及接口 / 数据模型变更的，已按「文档先行」先更新文档
 4. 涉及前端页面交互的功能，优先在 `e2e/` 包下补充 Playwright 验收脚本

@@ -15,27 +15,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目现状
 
-**客户端脚手架已初始化，当前为 UI 原型阶段**（截至 2026-12-10）：
+**当前处于 HTML 交互原型阶段**（截至 2026-12-11）：
 
 - 产品方案（当前需求基线）：[docs/产品方案/移动端单机版方案-V1.0.md](docs/产品方案/移动端单机版方案-V1.0.md)
 - 历史方案：[docs/产品方案/产品方案-V0.1.md](docs/产品方案/产品方案-V0.1.md)（架构、端形态与成本部分已被 V1.0 取代；产品定位、差异化原则与合规红线继续有效）
 - 架构决策：[docs/决策/ADR-001-端侧推理与无服务端架构.md](docs/决策/ADR-001-端侧推理与无服务端架构.md)
 - AI 工作规则：`rules/`（base.md 最高优先级，code-style.md 与 testing.md 已按 Kotlin / Android 路线重写）
-- 客户端：`client/`（Kotlin + Compose，Android 单端），当前为**假数据驱动的 UI 原型**：首次启动引导 → 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置
+- **原型（唯一）**：`docs/交互原型/`（逐页可交互 HTML），页面为：首次启动引导 → 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置
+- 实现约束：[docs/技术设计/HTML原型与Compose映射规范.md](docs/技术设计/HTML原型与Compose映射规范.md)，正式实现必须据此一比一还原
+- 客户端：`android/`（Kotlin + Compose）**仅保留工程骨架与主题 token**，原型页面代码已移除；后续其他端在根目录平级新建目录
 - 首期目标：团队自用，Android 单端单机版 MVP，4–6 周落地
 
 ### 构建与验证（原型阶段）
 
 ```bash
 # 构建 debug APK（首次构建需下载依赖）
-cd client && ./gradlew assembleDebug
+cd android && ./gradlew assembleDebug
 
 # 产物
-client/app/build/outputs/apk/debug/app-debug.apk
+android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 > 原型阶段完成定义基线为 `./gradlew assembleDebug` 通过；ktlint / detekt / 单元测试引入后，以 `./gradlew check` 为准（见 [rules/base.md](rules/base.md) 第 5 节）。
-> 本机 `~/.gradle/init.gradle` 注入了内网 Nexus 仓库，`client/settings.gradle.kts` 使用 `PREFER_SETTINGS` 避免冲突；仓库目录含中文，`gradle.properties` 已设置 `android.overridePathCheck=true`。
+> 本机 `~/.gradle/init.gradle` 注入了内网 Nexus 仓库，`android/settings.gradle.kts` 使用 `PREFER_SETTINGS` 避免冲突；仓库目录含中文，`gradle.properties` 已设置 `android.overridePathCheck=true`。
 
 ## 语言约定
 
@@ -54,23 +56,23 @@ client/app/build/outputs/apk/debug/app-debug.apk
 ## 目录结构（当前实际）
 
 ```text
-client/          Android 原生（Kotlin + Jetpack Compose，首发；Windows 端后置）
+android/         Android 端工程骨架（Kotlin + Compose）；页面按 HTML 原型实现
   app/src/main/
     java/com/gbin/meeting/
-      ui/         Compose 页面（screens）、导航、主题、AppViewModel
-      domain/     数据模型
-      data/       数据层（当前为假数据仓库，后续由 Room 替换）
-      common/     工具函数
-    res/          字符串、主题等资源
+      MainActivity.kt    脚手架占位入口
+      ui/theme/          颜色 / 字体 / 形状 / 间距 / 动效 token（与 HTML 原型对应）
+    res/                 最小资源（应用名与占位文案）
     AndroidManifest.xml
   gradle/         版本目录（libs.versions.toml）与 wrapper
   build.gradle.kts / settings.gradle.kts
 docs/            中文开发文档与 ADR（文档先行）
+  交互原型/        HTML 可交互原型（当前阶段唯一原型）
+  技术设计/        HTML 原型与 Compose 映射规范等
 rules/           AI 工作规则
 ```
 
 > 不落地的部分：`server/`（单机版无服务端）、`e2e/`（无浏览器端，设备端验收脚本按需另立）。
-> 原型阶段尚未接入：模型推理（sherpa-onnx / ONNX Runtime）、Room、WorkManager、DeepSeek API。页面由 `AppViewModel` 的假数据驱动主流程。
+> 原型阶段尚未接入：模型推理（sherpa-onnx / ONNX Runtime）、Room、WorkManager、DeepSeek API。Android 当前仅保留工程骨架与主题 token，页面交互以 `docs/交互原型/` 的 HTML 原型为准。
 
 ## 架构要点（摘自移动端单机版方案 V1.0 与 ADR-001）
 

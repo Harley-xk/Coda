@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设置 · Coda 交互原型</title>
+<link rel="stylesheet" href="资源/tokens.css">
+<link rel="stylesheet" href="资源/app.css">
+</head>
+<body data-page="settings">
+
+<nav class="proto-nav">
+  <a href="索引.html">索引</a>
+  <a href="首次引导.html">首次引导</a>
+  <a href="首页.html">首页</a>
+  <a href="录音.html">录音</a>
+  <a href="会后处理.html">会后处理</a>
+  <a href="说话人确认.html">说话人确认</a>
+  <a href="会议纪要.html">会议纪要</a>
+  <a href="设置.html">设置</a>
+</nav>
+
+<div class="stage">
+  <div class="stage-inner">
+    <div class="phone">
+      <div class="statusbar">9:41<span class="status-icons">▮▮▮</span></div>
+
+      <div class="screen">
+        <header class="topbar">
+          <a class="icon-btn" href="首页.html" aria-label="返回">
+            <span data-icon="back"></span>
+          </a>
+          <h1>设置</h1>
+        </header>
+
+        <main class="content">
+          <div class="card settings-card">
+            <div class="settings-row">
+              <h2 class="title-medium grow">声纹库</h2>
+              <div class="switch" id="voiceprint-switch" role="switch" aria-checked="false" tabindex="0"></div>
+            </div>
+            <p class="settings-hint">默认关闭。开启前需单独告知并取得同意；声纹向量加密存储，可随时彻底删除。</p>
+
+            <div class="settings-sub" id="voiceprint-panel" style="display:none">
+              <p class="body-small" style="margin:0;color:var(--primary)">已开启声纹库</p>
+              <p class="body-small muted" style="margin:4px 0 0">已保存 3 位说话人（原型演示）</p>
+              <div class="settings-actions">
+                <button class="btn btn--text" data-toast="已模拟导出加密声纹备份（原型演示）">导出声纹库</button>
+                <button class="btn btn--text text-danger" data-open="delete-dialog">彻底删除声纹数据</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <div class="settings-row">
+              <h2 class="title-medium grow">纪要模型</h2>
+              <span class="setting-value" data-toast="模型切换弹层（原型演示）">DeepSeek</span>
+            </div>
+          </div>
+
+          <div class="card settings-card">
+            <h2 class="title-medium">音频保留策略</h2>
+            <p class="settings-hint">原始音频 7 天后自动清理，转写与纪要随本地数据保留。</p>
+          </div>
+
+          <div class="card settings-card">
+            <h2 class="title-medium">录音告知</h2>
+            <p class="settings-hint">录制开始时播放提示音，录音期间界面常驻录制状态指示。</p>
+          </div>
+
+          <button class="btn btn--outlined btn--block" style="margin-top:12px"
+                  data-toast="已模拟清除本地数据（原型演示）">清除本地数据</button>
+
+          <p class="body-small muted" style="margin:16px 0 0">版本 0.1.0-prototype</p>
+        </main>
+      </div>
+
+      <!-- 开启：独立同意 -->
+      <div class="dialog-scrim" id="consent-dialog">
+        <div class="dialog">
+          <h2>开启声纹库</h2>
+          <p>
+            开启后，将按句提取声纹向量与少量音频样本，仅用于跨会议识别说话人。数据存储在本机并加密（密钥由系统 Keystore 托管），可随时导出、关闭或彻底删除；不用于模型训练，不对外共享。确认同意采集与使用吗？
+          </p>
+          <div class="dialog-actions">
+            <button class="btn btn--text" data-close>取消</button>
+            <button class="btn btn--text" id="consent-agree">同意并开启</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 关闭：仅关闭 / 关闭并删除 -->
+      <div class="dialog-scrim" id="disable-dialog">
+        <div class="dialog">
+          <h2>关闭声纹库</h2>
+          <p>关闭后将停止跨会议匹配与新数据采集。已保存的声纹数据可由你选择是否一并删除。</p>
+          <div class="dialog-actions">
+            <button class="btn btn--text" data-close>取消</button>
+            <button class="btn btn--text" id="disable-only">仅关闭</button>
+            <button class="btn btn--text text-danger" id="disable-delete">关闭并删除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 彻底删除 -->
+      <div class="dialog-scrim" id="delete-dialog">
+        <div class="dialog">
+          <h2>彻底删除声纹数据</h2>
+          <p>将删除数据库中的声纹向量、样本文件与缓存，删除后不可恢复。</p>
+          <div class="dialog-actions">
+            <button class="btn btn--text" data-close>取消</button>
+            <button class="btn btn--text text-danger" id="delete-confirm">删除</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="snackbar"></div>
+    </div>
+
+    <aside class="notes">
+      <h2>设置</h2>
+      <h3>交互流程</h3>
+      <ul>
+        <li>开关默认关闭；拨开不直接生效，先弹独立同意</li>
+        <li>同意后展示已保存人数与导出 / 彻底删除入口</li>
+        <li>关闭时二选一：仅关闭 / 关闭并删除</li>
+        <li>彻底删除需二次确认</li>
+      </ul>
+      <h3>Compose 映射</h3>
+      <ul>
+        <li>开关：<code>Switch</code>，<code>onCheckedChange</code> 只打开对话框</li>
+        <li>对话框：<code>AlertDialog</code>，关闭流程两个确认按钮</li>
+        <li>状态提升到 ViewModel，设置页不持有业务状态</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<script src="资源/app.js"></script>
+</body>
+</html>

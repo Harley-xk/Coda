@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coda 交互原型 · 索引</title>
+<link rel="stylesheet" href="资源/tokens.css">
+<link rel="stylesheet" href="资源/app.css">
+</head>
+<body data-page="index">
+
+<nav class="proto-nav">
+  <a href="索引.html">索引</a>
+  <a href="首次引导.html">首次引导</a>
+  <a href="首页.html">首页</a>
+  <a href="录音.html">录音</a>
+  <a href="会后处理.html">会后处理</a>
+  <a href="说话人确认.html">说话人确认</a>
+  <a href="会议纪要.html">会议纪要</a>
+  <a href="设置.html">设置</a>
+</nav>
+
+<div class="stage">
+  <div class="index-card">
+    <h1>Coda 交互原型</h1>
+    <p>
+      面向线下面对面会议的 AI 纪要工具。本目录是当前阶段唯一的可交互原型，
+      基于 360×800 dp 设计，所有 token 与组件均可映射到 Compose Material 3，
+      正式实现按 <strong>HTML 原型与 Compose 映射规范</strong> 一比一还原。
+    </p>
+
+    <div class="index-grid">
+      <a class="index-link" href="首次引导.html">
+        <strong>首次引导</strong>
+        <span>核心能力介绍、声纹授权（独立同意、可暂不开启）</span>
+      </a>
+      <a class="index-link" href="首页.html">
+        <strong>首页</strong>
+        <span>会议列表、上次结论、开始录音</span>
+      </a>
+      <a class="index-link" href="录音.html">
+        <strong>录音</strong>
+        <span>暗场光效、计时环、实时波形与字幕</span>
+      </a>
+      <a class="index-link" href="会后处理.html">
+        <strong>会后处理</strong>
+        <span>整场重聚类与纪要生成的步骤状态</span>
+      </a>
+      <a class="index-link" href="说话人确认.html">
+        <strong>说话人确认</strong>
+        <span>声纹预填、待确认、同名冲突、整体确认</span>
+      </a>
+      <a class="index-link" href="会议纪要.html">
+        <strong>会议纪要</strong>
+        <span>议题 / 决议 / 待办，逐条原文引用</span>
+      </a>
+      <a class="index-link" href="设置.html">
+        <strong>设置</strong>
+        <span>声纹开关与同意流程、模型、保留策略</span>
+      </a>
+      <a class="index-link" href="首次引导.html">
+        <strong>主流程</strong>
+        <span>引导 → 首页 → 录音 → 处理 → 确认 → 纪要</span>
+      </a>
+    </div>
+
+    <p class="index-foot">
+      使用方式：浏览器直接打开本页，点击页面顶部导航或下方入口逐页走查；无需网络与构建。
+      设计 token 见 <code>资源/tokens.css</code>，组件样式见 <code>资源/app.css</code>，
+      实现映射见 <code>docs/技术设计/HTML原型与Compose映射规范.md</code>。
+      方向探索稿保留在 <code>docs/UI设计/探索/</code> 作为设计决策记录。
+    </p>
+  </div>
+</div>
+
+</body>
+</html>
