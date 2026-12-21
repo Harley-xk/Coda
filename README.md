@@ -52,7 +52,7 @@ flowchart LR
 
 交互原型无需构建：直接用浏览器打开 [`docs/交互原型/索引.html`](docs/交互原型/索引.html) 即可逐页走查。
 
-Android 工程需要 Android SDK 与 JDK 17+：
+Android 工程需要 Android SDK 与 JDK 21（Java 字节码目标为 17；Robolectric 的 API 36 测试要求 JDK 21）：
 
 ```bash
 cd android
