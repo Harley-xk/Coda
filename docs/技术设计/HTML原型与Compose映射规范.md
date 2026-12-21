@@ -2,7 +2,7 @@
 
 > 状态：生效 ｜ 日期：2026-12-11 ｜ 适用：`docs/交互原型/` 与 `android/`
 >
-> 原型阶段**唯一可交互原型**是 `docs/交互原型/` 下的 HTML 页面；`android/` 仅保留工程骨架与主题 token，不含页面原型代码。正式实现必须按本规范以 1:1 还原。
+> **当前唯一可交互原型**是 `docs/交互原型/` 下的 HTML 页面；`android/` 已具备工程底座与主题 token，业务页面待实现，不含页面原型代码。正式实现必须按本规范以 1:1 还原。
 
 ## 1. 目的与约束
 
@@ -111,8 +111,8 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | `--radius-l` 20px | `shapes.large` |
 | `--radius-xl` 28px | `shapes.extraLarge` |
 | `--space-xs/m/l/xl` 4/12/16/20px | `MeetingSpacing.xs/m/l/xl` |
-| `220ms cubic-bezier(.4,0,.2,1)` | `MeetingMotion.standardDurationMillis` + `standardEasing` |
-| 400ms 入场 | `MeetingMotion.emphasizedDurationMillis` |
+| `220ms cubic-bezier(.4,0,.2,1)` | `MeetingMotion.STANDARD_DURATION_MILLIS` + `standardEasing` |
+| 400ms 入场 | `MeetingMotion.EMPHASIZED_DURATION_MILLIS` |
 
 ## 5. 组件映射
 

@@ -21,9 +21,11 @@ Coda 是一款面向**线下面对面会议**的 AI 会议纪要工具：一部�
 
 ## 当前进度
 
-> **HTML 交互原型阶段**：以 `docs/交互原型/` 下的逐页可交互 HTML 为唯一原型；Android 侧仅保留工程骨架与主题 token，正式实现按 [映射规范](docs/技术设计/HTML原型与Compose映射规范.md) 一比一还原。
+> **当前阶段（截至 2026-12-21）**：交互原型完成，Android 工程底座就绪，准备进入 M0 端侧推理验证。
 
-已完成：首次启动引导（含声纹授权）→ 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置的完整交互原型，以及可映射到 Compose 的设计 token 体系（颜色 / 字体 / 形状 / 间距 / 动效）。
+- **交互原型**：首次启动引导（含声纹授权）→ 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置 → 声纹库管理的完整可交互 HTML；设计 token 已映射到 Compose 主题。
+- **工程底座**：手工依赖注入（`AppContainer` / `AppLogger` / `Clock` / `AppDispatchers`）、ktlint + detekt + Android Lint、JUnit 4 + Robolectric、GitHub Actions、lefthook 与提交信息校验；`./gradlew check` 已通过（Windows 中文路径运行方式见 [工程底座设计 §8](docs/技术设计/工程底座设计.md)）。详见 [工程底座设计](docs/技术设计/工程底座设计.md)。
+- **尚未开始**：业务页面、录音前台服务、端侧推理模型、Room 表与 DAO、LLM 接入与 API Key 配置。
 
 ## 主流程
 
@@ -32,8 +34,8 @@ flowchart LR
     A[线下会议录音] --> B[流式转写 ASR]
     B --> C[按句提取声纹]
     C --> D[会中增量聚类]
-    D --> E[说话人确认]
-    E --> F[会后整场重聚类]
+    D --> E[会后整场重聚类]
+    E --> F[说话人确认]
     F --> G[LLM 结构化纪要]
     G --> H[引用校验]
     H --> I[导出]
@@ -41,45 +43,53 @@ flowchart LR
 
 ## 技术栈
 
-- **客户端**：Kotlin + Jetpack Compose（Android 单端，minSdk 29；当前为工程骨架）
+- **客户端**：Kotlin + Jetpack Compose（Android 单端，minSdk 29；工程底座就绪，业务页面待实现）
 - **端侧推理（规划）**：sherpa-onnx（Paraformer ASR）+ CAM++ 声纹，会中增量聚类 / 会后 AHC + VBx 重聚类
 - **架构**：无自建服务端，客户端单机运行；ASR / 声纹 / LLM / 存储一律经 provider 接口注入，可本地 / 云端切换
+- **工程与质量**：ktlint + detekt + Android Lint；JUnit 4 + Truth + MockK + Robolectric；GitHub Actions；lefthook 提交钩子
 
 ## 构建与原型
 
 交互原型无需构建：直接用浏览器打开 [`docs/交互原型/索引.html`](docs/交互原型/索引.html) 即可逐页走查。
 
-Android 工程骨架需要 Android SDK 与 JDK 17+：
+Android 工程需要 Android SDK 与 JDK 17+：
 
 ```bash
 cd android
+./gradlew check
 ./gradlew assembleDebug
 ```
 
-产物：`android/app/build/outputs/apk/debug/app-debug.apk`（当前为占位入口）
+`check` 包含编译、单元测试、Android Lint、ktlint 与 detekt；产物为 `android/app/build/outputs/apk/debug/app-debug.apk`（当前为占位入口）。
 
-> 原型阶段以 `./gradlew assembleDebug` 通过为完成基线；ktlint / detekt / 单测接入后以 `./gradlew check` 为准。
+> 完成定义以 `./gradlew check` 通过为准。Windows 中文仓库路径下 Gradle 8.13 的测试 worker 存在 classpath argfile 编码问题，建议通过 ASCII 目录联接运行（见 [工程底座设计 §8](docs/技术设计/工程底座设计.md)）。
+> 首次克隆后可执行 `lefthook install` 安装提交钩子（需要 lefthook 与 Node.js）。
 
 ## 目录结构
 
 ```text
-android/         Android 工程骨架（Kotlin + Compose），页面待实现
-docs/            产品方案、技术设计与 ADR
+android/         Android 工程（Kotlin + Compose），工程底座就绪，业务页面待实现
+docs/            产品方案、技术设计、决策与验收文档
 docs/交互原型/    逐页可交互 HTML 原型（当前唯一原型）
 rules/           AI 工作规则（基础约定 / 产品红线 / 代码风格 / 测试策略）
+.github/         Android CI
+scripts/         提交信息校验与 Gradle 调用脚本
 ```
 
 ## 文档
 
 - [交互原型入口](docs/交互原型/索引.html)（浏览器直接打开）
 - [HTML 原型与 Compose 映射规范](docs/技术设计/HTML原型与Compose映射规范.md)
+- [工程底座设计](docs/技术设计/工程底座设计.md)
+- [第三方依赖与模型许可登记](docs/技术设计/第三方依赖与模型许可登记.md)
 - [产品方案：移动端单机版 V1.0](docs/产品方案/移动端单机版方案-V1.0.md)
 - [ADR-001：端侧推理与无服务端架构](docs/决策/ADR-001-端侧推理与无服务端架构.md)
+- [ADR-002：手工依赖注入与基础设施](docs/决策/ADR-002-手工依赖注入与基础设施.md)
 - [视觉设计规划方案](docs/UI设计/视觉设计规划方案.md)
 
 ## 合规与隐私
 
-- 录音开始时播放提示音，录音期间界面常驻录制状态指示
+- 录音开始时播放提示音，录音期间界面常驻录制状态指示，并由前台服务与通知保持录制状态
 - 声纹库默认关闭，需单独告知与同意；向量与样本加密存储，提供彻底删除能力
 - 日志、埋点、崩溃上报禁止出现音频、转写原文、声纹向量等敏感信息
 - 每条纪要结论必须可追溯到原文时间戳，无依据的内容不输出

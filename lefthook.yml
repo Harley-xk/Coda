@@ -1,0 +1,11 @@
+# Git 提交钩子配置，首次使用在本机执行：lefthook install
+pre-commit:
+  commands:
+    kotlin-checks:
+      glob: "**/*.kt"
+      run: node scripts/run-android-gradle.mjs ktlintCheck detekt
+
+commit-msg:
+  commands:
+    verify-commit-msg:
+      run: node scripts/verify-commit-msg.mjs {1}

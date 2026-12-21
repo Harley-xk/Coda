@@ -2,7 +2,7 @@
 
 > 优先级仅次于 [base.md](base.md)（与 [product-redlines.md](product-redlines.md) 冲突时以红线规则为准）。
 > 技术形态：无服务端的 Android 单机应用（Kotlin + Jetpack Compose），语音链路端侧推理，纪要生成调用云端 LLM。
-> 本规则由 ktlint（格式）+ detekt（静态检查）自动强制，检查命令：`./gradlew ktlintCheck detekt`（任务名以脚手架实际配置为准）。
+> 本规则由 ktlint（格式）+ detekt（静态检查）自动强制，检查命令：`./gradlew check`（包含编译、单测、Android Lint、ktlintCheck、detekt；也可单独运行 `./gradlew ktlintCheck detekt`）。
 
 ## 1. 通用格式
 
@@ -25,7 +25,7 @@ ktlint 默认规则强制，不手写分组：
 
 | 对象 | 风格 | 示例 |
 | --- | --- | --- |
-| 包名 | 全小写，按分层命名 | `com.team.meeting.inference` |
+| 包名 | 全小写，按分层命名 | `com.gbin.meeting.inference` |
 | 类 / 接口 / object / enum class | PascalCase | `MeetingRepository`、`AsrProvider` |
 | 函数 / 属性 / 参数 | camelCase | `startRecording()`、`meetingId` |
 | `const val` / 顶层不可变常量 | UPPER_SNAKE_CASE | `MAX_RETRY_COUNT` |
@@ -40,7 +40,7 @@ ktlint 默认规则强制，不手写分组：
 
 ## 4. 日志与敏感信息
 
-1. **统一使用封装后的日志入口**（如 `AppLogger`，基于 `android.util.Log`，脚手架阶段确定），禁止在业务代码中散落 `Log.d` / `println`
+1. **统一使用封装后的日志入口 `AppLogger`**（[common/AppLogger.kt](../../android/app/src/main/java/com/gbin/meeting/common/AppLogger.kt)，基于 `android.util.Log`，发布构建关闭 debug 输出），禁止在业务代码中散落 `Log.d` / `println`
 2. **禁止作为日志输出的内容**：音频数据、转写原文、声纹向量、联系人姓名与手机号；只允许会议 ID / 说话人 ID 等脱敏标识（见 [product-redlines.md](product-redlines.md) 第 3 节）
 3. 崩溃上报同样必须脱敏，禁止携带转写文本与音频路径
 4. 调试期允许 `Log.w` / `Log.e` 记录异常栈；发布构建通过日志开关关闭调试输出
@@ -76,7 +76,7 @@ ktlint 默认规则强制，不手写分组：
 
 1. 依赖版本统一走版本目录 `gradle/libs.versions.toml`，禁止在模块脚本中散写版本号
 2. Compose 版本由 Compose BOM 管理；Kotlin 使用 2.x
-3. 依赖注入方案在脚手架阶段确定（Hilt 或手工容器均可），但**Provider 接口必须可替换**
+3. 依赖注入采用手工容器（见 [ADR-002](../docs/决策/ADR-002-手工依赖注入与基础设施.md)）：`MeetingApplication` 创建 `AppContainer`，通过构造函数注入日志、时钟、调度器与各 Provider；**Provider 接口必须可替换**，不引入 Hilt / Koin
 4. JSON 用 `kotlinx.serialization`；异步用 Coroutines + Flow；本地存储用 Room；定时任务用 WorkManager
 5. 引入模型权重与推理运行时（sherpa-onnx / ONNX Runtime）时核对许可证，结论登记到 `docs/技术设计/`（见 [base.md](base.md) 第 3 节）
 

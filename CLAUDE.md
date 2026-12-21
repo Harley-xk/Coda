@@ -15,28 +15,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目现状
 
-**当前处于 HTML 交互原型阶段**（截至 2026-12-11）：
+**当前处于工程底座就绪、准备进入 M0 技术验证阶段**（截至 2026-12-21）：
 
 - 产品方案（当前需求基线）：[docs/产品方案/移动端单机版方案-V1.0.md](docs/产品方案/移动端单机版方案-V1.0.md)
 - 历史方案：[docs/产品方案/产品方案-V0.1.md](docs/产品方案/产品方案-V0.1.md)（架构、端形态与成本部分已被 V1.0 取代；产品定位、差异化原则与合规红线继续有效）
 - 架构决策：[docs/决策/ADR-001-端侧推理与无服务端架构.md](docs/决策/ADR-001-端侧推理与无服务端架构.md)
-- AI 工作规则：`rules/`（base.md 最高优先级，code-style.md 与 testing.md 已按 Kotlin / Android 路线重写）
-- **原型（唯一）**：`docs/交互原型/`（逐页可交互 HTML），页面为：首次启动引导 → 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置
+- AI 工作规则：`rules/`（base.md 最高优先级；已统一为 Android 单机版口径）
+- **原型（唯一）**：`docs/交互原型/`（逐页可交互 HTML），页面为：首次启动引导 → 首页 → 录音 → 会后处理 → 说话人确认 → 纪要 → 设置 → 声纹库管理
 - 实现约束：[docs/技术设计/HTML原型与Compose映射规范.md](docs/技术设计/HTML原型与Compose映射规范.md)，正式实现必须据此一比一还原
-- 客户端：`android/`（Kotlin + Compose）**仅保留工程骨架与主题 token**，原型页面代码已移除；后续其他端在根目录平级新建目录
+- 工程底座：[docs/技术设计/工程底座设计.md](docs/技术设计/工程底座设计.md) 与 [ADR-002](docs/决策/ADR-002-手工依赖注入与基础设施.md)：ktlint / detekt / Android Lint / JUnit 4 / Robolectric / CI / lefthook 已接入，手工 DI、`AppLogger`、`Clock`、`AppDispatchers` 已落地；`./gradlew check` 通过
+- 客户端：`android/`（Kotlin + Compose）保留工程底座与主题 token；业务页面、模型推理尚未接入；后续其他端在根目录平级新建目录
 - 首期目标：团队自用，Android 单端单机版 MVP，4–6 周落地
 
-### 构建与验证（原型阶段）
+### 构建与验证
 
 ```bash
+# 质量门禁：编译 + 单元测试 + Android Lint + ktlint + detekt
+cd android && ./gradlew check
+
 # 构建 debug APK（首次构建需下载依赖）
 cd android && ./gradlew assembleDebug
-
-# 产物
-android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-> 原型阶段完成定义基线为 `./gradlew assembleDebug` 通过；ktlint / detekt / 单元测试引入后，以 `./gradlew check` 为准（见 [rules/base.md](rules/base.md) 第 5 节）。
+> 完成定义基线为 `./gradlew check` 通过（见 [rules/base.md](rules/base.md) 第 5 节）；产物为 `android/app/build/outputs/apk/debug/app-debug.apk`。
+> Windows 中文仓库路径下 Gradle 8.13 的测试 worker 存在 classpath argfile 编码问题，需从 ASCII 路径（如目录联接）运行；见 [工程底座设计第 8 节](docs/技术设计/工程底座设计.md)。CI 在 Linux 执行同样的检查。
 > 本机 `~/.gradle/init.gradle` 注入了内网 Nexus 仓库，`android/settings.gradle.kts` 使用 `PREFER_SETTINGS` 避免冲突；仓库目录含中文，`gradle.properties` 已设置 `android.overridePathCheck=true`。
 
 ## 语言约定
@@ -56,23 +58,31 @@ android/app/build/outputs/apk/debug/app-debug.apk
 ## 目录结构（当前实际）
 
 ```text
-android/         Android 端工程骨架（Kotlin + Compose）；页面按 HTML 原型实现
+android/         Android 端工程（Kotlin + Compose）；页面按 HTML 原型实现
   app/src/main/
     java/com/gbin/meeting/
-      MainActivity.kt    脚手架占位入口
+      MainActivity.kt    占位入口
+      MeetingApplication.kt  应用入口，初始化 DI 容器
+      common/            日志 / 时钟 / 调度器
+      di/                手工依赖注入容器
       ui/theme/          颜色 / 字体 / 形状 / 间距 / 动效 token（与 HTML 原型对应）
-    res/                 最小资源（应用名与占位文案）
+    res/                 图标与最小资源
     AndroidManifest.xml
+  app/src/test/        JVM 单测
   gradle/         版本目录（libs.versions.toml）与 wrapper
-  build.gradle.kts / settings.gradle.kts
+  build.gradle.kts / settings.gradle.kts / detekt.yml
+.github/workflows/  Android CI
+.editorconfig / lefthook.yml / .gitattributes
+scripts/        提交信息校验与 Gradle 调用脚本
 docs/            中文开发文档与 ADR（文档先行）
   交互原型/        HTML 可交互原型（当前阶段唯一原型）
-  技术设计/        HTML 原型与 Compose 映射规范等
+  技术设计/        HTML 原型与 Compose 映射规范、工程底座设计、依赖许可登记等
+  决策/            ADR
 rules/           AI 工作规则
 ```
 
 > 不落地的部分：`server/`（单机版无服务端）、`e2e/`（无浏览器端，设备端验收脚本按需另立）。
-> 原型阶段尚未接入：模型推理（sherpa-onnx / ONNX Runtime）、Room、WorkManager、DeepSeek API。Android 当前仅保留工程骨架与主题 token，页面交互以 `docs/交互原型/` 的 HTML 原型为准。
+> 尚未接入：业务页面、模型推理（sherpa-onnx / ONNX Runtime）、Room 实体与 DAO、WorkManager 任务、DeepSeek API、录音前台服务。依赖与基础组件已就绪，页面交互以 `docs/交互原型/` 的 HTML 原型为准。
 
 ## 架构要点（摘自移动端单机版方案 V1.0 与 ADR-001）
 
@@ -81,7 +91,7 @@ rules/           AI 工作规则
 - **双阶段说话人**：会中给 A/B/C 临时标签（统一"待确认"样式，不承诺实名），会后用整场音频重算并覆盖
 - **单麦多人分离**：声纹 embedding 按句提取；端侧拥有完整 embedding，会中即可聚类，不依赖云端说话人分离
 - **纪要防幻觉**：客户端校验器强制每条议题 / 决议 / 待办带 `segmentId` 与时间戳引用，校验失败带错误重试，超限降级为"原文 + 时间轴"，禁止补写编造
-- **存储**：Room + 音频文件；音频 7 天自动清理（WorkManager）；声纹向量与样本加密落盘（Keystore）
+- **存储**：Room + 音频文件；音频默认 7 天自动清理（可配置为 3 / 7 / 14 天，WorkManager）；声纹向量与样本加密落盘（Keystore）
 - **降级路径**：`AsrProvider` 保留云端实现，旗舰机走本地推理、中低端机云端兜底
 
 ## 产品红线（写代码前必读）

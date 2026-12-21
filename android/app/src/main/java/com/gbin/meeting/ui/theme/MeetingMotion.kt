@@ -11,11 +11,11 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 
 object MeetingMotion {
-    const val standardDurationMillis = 220
-    const val emphasizedDurationMillis = 400
+    const val STANDARD_DURATION_MILLIS = 220
+    const val EMPHASIZED_DURATION_MILLIS = 400
 
     val standardEasing: Easing = FastOutSlowInEasing
 
-    const val springDampingRatio = 0.8f
+    const val SPRING_DAMPING_RATIO = 0.8f
     val springStiffness = Spring.StiffnessMedium
 }

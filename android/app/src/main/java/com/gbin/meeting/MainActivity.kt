@@ -22,16 +22,16 @@ import androidx.compose.ui.unit.dp
 import com.gbin.meeting.ui.theme.MeetingTheme
 
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             MeetingTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
