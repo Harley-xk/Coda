@@ -456,7 +456,11 @@ function updatePendingNotice() {
 const PICKERS = {
   model: { title: '纪要模型', valueId: 'model-value', options: ['DeepSeek', '豆包', '通义'] },
   exportFormat: { title: '默认导出格式', valueId: 'export-value', options: ['Word', 'Markdown'] },
-  retention: { title: '音频保留时长', valueId: 'retention-value', options: ['3 天', '7 天', '14 天'] },
+  retention: {
+    title: '音频保留时长',
+    valueId: 'retention-value',
+    options: ['3 天', '7 天', '14 天', '30 天', '60 天', '90 天'],
+  },
   appearance: { title: '外观', valueId: 'appearance-value', options: ['跟随系统', '浅色', '深色'] },
 };
 
