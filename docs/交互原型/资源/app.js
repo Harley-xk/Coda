@@ -500,9 +500,45 @@ function initSettings() {
     });
   }
 
+  initAudioCleanup();
+
   document.querySelectorAll('[data-pick]').forEach((row) => {
     row.addEventListener('click', () => openPicker(row.dataset.pick));
   });
+}
+
+function initAudioCleanup() {
+  const state = { meetings: 42, size: '1.24 GB' };
+  const usageEl = document.getElementById('audio-usage');
+  const cleanButton = document.getElementById('clean-audio-button');
+  const meetingsEl = document.getElementById('clean-audio-meetings');
+  const sizeEl = document.getElementById('clean-audio-size');
+
+  const render = () => {
+    const hasAudio = state.meetings > 0;
+    if (usageEl) {
+      usageEl.textContent = hasAudio
+        ? `音频占用：${state.meetings} 场会议 · 约 ${state.size}`
+        : '音频占用：当前没有保存的原始音频';
+    }
+    if (cleanButton) {
+      cleanButton.disabled = !hasAudio;
+      cleanButton.textContent = hasAudio ? '清理全部音频' : '暂无音频可清理';
+    }
+    if (meetingsEl) meetingsEl.textContent = String(state.meetings);
+    if (sizeEl) sizeEl.textContent = state.size;
+  };
+
+  document.getElementById('clean-audio-confirm')?.addEventListener('click', () => {
+    if (state.meetings === 0) return;
+    state.meetings = 0;
+    state.size = '0 B';
+    render();
+    closeDialog('clean-audio-dialog');
+    toast('已清理全部原始音频（原型演示）');
+  });
+
+  render();
 }
 
 function openPicker(key) {

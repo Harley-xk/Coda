@@ -89,6 +89,12 @@
               <span class="chevron" data-icon="chevron"></span>
             </div>
             <p class="settings-hint">到期自动清理原始音频；转写与纪要随本地数据保留。默认 30 天，可选 3 / 7 / 14 / 30 / 60 / 90 天。</p>
+            <div class="settings-sub">
+              <p class="body-small muted" id="audio-usage" style="margin:0">音频占用：42 场会议 · 约 1.24 GB</p>
+              <div class="settings-actions">
+                <button class="btn btn--text text-danger" id="clean-audio-button" data-open="clean-audio-dialog">清理全部音频</button>
+              </div>
+            </div>
           </div>
 
           <div class="card settings-card">
@@ -146,6 +152,21 @@
         </div>
       </div>
 
+      <!-- 手动清理音频 -->
+      <div class="dialog-scrim" id="clean-audio-dialog">
+        <div class="dialog">
+          <h2>清理全部原始音频</h2>
+          <p>
+            将删除本机保存的 <span id="clean-audio-meetings">42</span> 场会议原始音频，释放约
+            <span id="clean-audio-size">1.24 GB</span>。转写、纪要、说话人绑定与声纹库不受影响；清理后无法恢复，也无法再回放原音。到期自动清理仍按当前保留时长执行。
+          </p>
+          <div class="dialog-actions">
+            <button class="btn btn--text" data-close>取消</button>
+            <button class="btn btn--text text-danger" id="clean-audio-confirm">清理全部音频</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 通用选择器 -->
       <div class="dialog-scrim" id="pick-dialog">
         <div class="dialog">
@@ -167,12 +188,14 @@
         <li>纪要模型：DeepSeek / 豆包 / 通义</li>
         <li>默认导出格式：Word / Markdown</li>
         <li>音频保留：3 / 7 / 14 / 30 / 60 / 90 天（默认 30 天）</li>
+        <li>音频占用：显示场次与容量；可手动清理全部原始音频（保留转写、纪要与声纹库）</li>
         <li>外观：跟随系统 / 浅色 / 深色</li>
         <li>声纹库开启后可从设置进入管理页，查看、重命名、删除记录</li>
       </ul>
       <h3>Compose 映射</h3>
       <ul>
         <li>设置行：<code>Row</code> + 当前值 + chevron，点击弹 <code>AlertDialog</code> 单选列表</li>
+        <li>音频占用与清理：<code>Text</code> + <code>TextButton</code>（错误色），清理走 <code>AlertDialog</code> 二次确认，清理后占用归零并禁用按钮</li>
         <li>选择状态存 ViewModel / DataStore，页面只读</li>
         <li>声纹库管理为独立页面，列表用 <code>LazyColumn</code></li>
       </ul>

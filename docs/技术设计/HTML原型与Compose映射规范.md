@@ -146,6 +146,8 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | `.settings-group-title` | `Text`（`labelSmall`） | 20dp 上间距分组 |
 | `.export-bar` | 底部 `Row`（主按钮 + 次按钮） | 吸底导出 |
 | `.settings-row` | `Row` | 标题 `weight(1f)` + 当前值 + chevron |
+| `.settings-sub` | `Column` + 顶部 1dp `outlineVariant` 分隔线 | 声纹管理区 / 音频占用与清理区 |
+| 音频占用 / 手动清理 | `Text` + `TextButton`（`contentColor = error`） | 显示音频场次与占用；点击打开二次确认 `AlertDialog`，清理后占用归零且按钮禁用 |
 | `.text-field` 姓名输入 | `OutlinedTextField` | 支持自由输入，候选仅填充 |
 | `.mem-chip` 候选 | `FilterChip` / `AssistChip` | 点击填入输入框 |
 | `.merge-pick` 合并选择 | 单选列表（`RadioButton` 或选中态 `Surface`） | 排除当前簇，选择后更新采样区 |
@@ -178,7 +180,7 @@ CSS 变量与 `MaterialTheme.colorScheme` / `MaterialTheme.meetingColors` 同名
 | 会后处理 | 步骤 active / done → 自动跳转 | 完成录音 |
 | 说话人确认 | 高置信预填；同名冲突；待确认；试听 5 秒进度；**绑定声纹（自由输入姓名）**；修改姓名；**合并任意簇（单选并入对象）**；合并双采样确认；**拆分（勾选簇内语句，至少保留 1 句，生成待确认簇）**；整体确认；待确认提示 | 匹配结果 / 用户操作 |
 | 会议纪要 | 议题 / 决议 / 待办；导出提示 | 整体确认后 |
-| 设置 | 声纹关闭；同意中；已开启（管理区 + 管理入口）；关闭二选一；彻底删除确认；模型 / 导出格式 / 保留时长 / 外观选择 | 开关与选择行 |
+| 设置 | 声纹关闭；同意中；已开启（管理区 + 管理入口）；关闭二选一；彻底删除确认；模型 / 导出格式 / 保留时长 / 外观选择；音频占用展示；清理全部音频二次确认；清理后占用归零且清理按钮禁用 | 开关、选择行与音频清理按钮 |
 | 声纹库管理 | 记录列表；试听；重命名；删除单条确认；全部删除确认；空态 | 进入页面 / 行内操作 |
 
 状态数据由 ViewModel 持有，页面只渲染；禁止把业务状态留在 Composable 内（与 [code-style.md](../../rules/code-style.md) 第 5 节一致）。
